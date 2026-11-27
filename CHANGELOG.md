@@ -2,6 +2,14 @@
 
 Last updated: **2026-11-27** (Asia/Ho_Chi_Minh).
 
+## 2026-11-27 — Đợt R7 Clean Code: Giải phẫu `backend/` `workflows.py` & `job_runner.py` (`backend/` `05f86ba`; đã commit cục bộ nhánh `dev`, chưa push)
+
+- **Tách cấu trúc bảo toàn 100% API, hành vi, prompt-drift & sạch Rule H5 (`backend/src/xuna_backend/modules/actions/application/`, `0` migration, `0` sửa test):**
+  - `workflows.py`: **`4,056 LOC -> 344 LOC`** (`-91.5%`, xóa sạch **39/39** mục khỏi baseline) sang 13 module cộng tác `workflow_*.py` chuẩn `<= 450/350/75/12` (`workflow_models`, `workflow_routine_parser`, `workflow_runtime`, `workflow_helpers`, `workflow_board_trigger`, `workflow_link_to_phone`, `workflow_continue_media`, `workflow_pause_everywhere`, `workflow_dev_work`, `workflow_custom`, `workflow_desk_and_standup`, `workflow_tv`, `workflow_goodnight`).
+  - `job_runner.py`: **`1,714 LOC -> 405 LOC`** (`-76.4%`, xóa sạch **9/9** mục khỏi baseline) sang 7 module cộng tác `job_*.py` chuẩn `<= 450/350/75/12` (`job_runner_utils`, `job_lifecycle_ops`, `job_loop_driver`, `job_step_prepare`, `job_step_completion`, `job_step_tool_exec`, `job_step_executor`).
+- **Hạ trần Ratchet Baseline (`backend/tests/code_budget_baseline.json`):** xóa sạch **48/48** mục (`backend` hạ còn `31` files / `6` classes / `67` funcs / `134` `CC>12` / `0` layers; toàn dự án còn `123` files / `74` classes / `188` funcs / `345` `CC>12` / **`0` layers**).
+- **Kiểm chứng (Windows, PostgreSQL `xuna_test`):** `ruff check` `0`, `mypy src` `0/315`, `check_code_budget.py --shrink-baseline` PASS, `scripts/check_code_health.py --check` PASS, full PostgreSQL `pytest` **`1,620 passed, 0 failed, 0 skipped`** (`636.39s`).
+
 ## 2026-11-27 — Dọn dẹp Cộng sinh & OmniForge/Claw (Gói 1; `desktop/` `d3ba557`, `backend/` `82ce1d4`, `mobile/` `d8dfd38`; đã commit cục bộ nhánh `dev`, chưa push)
 
 - **Cắt bỏ triệt để bloat giả/hardcode (`132` tệp, `+1,450 / -27,671` dòng, giảm ròng **`-26,221 LOC`**, xóa `56` tệp):**
