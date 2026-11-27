@@ -370,6 +370,11 @@ Avoid: invented hardware benchmarks, unverified BOM/prices, fake AI learning cla
 
 Run its review checklist before reporting.
 
+**Code standards & modularity guardrails (owner-approved 2026-11-27, all repositories, all coding agents):** follow [docs/architecture/XUNA_CODE_STANDARDS.md](docs/architecture/XUNA_CODE_STANDARDS.md). Hard budgets for all new and refactored code (Balanced Tier):
+- File ≤ **450 LOC** (Flutter UI widget/page ≤ **250 LOC**); Class/Struct/Extension ≤ **350 LOC**; Function/Method ≤ **75 LOC**; Cyclomatic Complexity ≤ **12**.
+- **Monotonic ratchet:** legacy oversized items and pre-existing layer leaks are frozen in each repo's `code_budget_baseline.json` — **zero growth allowed**, shrink-only when refactored.
+- **Separate refactoring from feature changes:** extract cohesive collaborators (Strategy/Registry, Thin Coordinator/Facade, Thin API route) instead of appending branches to God classes. Never game line/complexity limits.
+
 ### Operational lessons & anti-bloat guardrails (learned 2026-11-23)
 
 Apply in single-agent and `/teamwork` runs to prevent infinite remediation loops, code bloat, and flaky gates:

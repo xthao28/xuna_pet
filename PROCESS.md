@@ -1,6 +1,48 @@
 # XUNA — Process and Session Handoff
 
-Last updated: **2026-11-27** (Asia/Ho_Chi_Minh). Latest: **macOS 12.6 full build/Swift/APFS `clonefile` spike + live verification (`XUNA.app` đã ký + `serve.py` + `xuna_w4_mac_live`, `25/25` PASS, `false_success = 0`) AND real ESP32-S3 board firmware glue + mobile BLE relay + verified NVS backup + live hardware `F3-M1`–`F3-M3` (`Approve = 4` `GPIO0`/`GPIO14` 6-digit match + `Stop = 5` stopping real `XUNA.app`, audit `petSigned: true`, policy reset OFF, teardown 100% clean; chưa commit/push).** Previous: **Windows Release live verification (`xuna_desktop.exe` Release + `xuna_w3_win_live`).**
+Last updated: **2026-11-27** (Asia/Ho_Chi_Minh). Latest: **Clean Code Step 1 (Cross-Repo Standards + Ratchet Guardrails) AND Wave R1 (`backend/` `Orchestrator` God-class decomposition: `3,136 LOC -> 449 LOC`, 14 baseline entries eliminated, `0` remaining `orchestrator.py` entries, `ruff` 0 / `mypy` `0/281` / `1,631` full PostgreSQL + `52/52` `e2e_watch` re-run PASS; chưa commit/push).** Previous: **macOS 12.6 live (`25/25`) & real ESP32-S3 `F3-M1`–`F3-M3` hardware verification.**
+
+## 2026-11-27 — Đợt R1 Clean Code: Giải phẫu `Orchestrator` (`backend/`, `docs/`; chưa commit/push)
+
+- **Mục tiêu bảo toàn hành vi (`XUNA_CODE_STANDARDS.md` §6):** tách God class `Orchestrator` (`orchestrator.py` `3,136 LOC`, `Orchestrator` `2,774 LOC`, `_handle_host_call` `1,325 LOC`) thành Facade mỏng + 12 module collaborator độc lập, giữ nguyên 100% chữ ký public/private API, `workflows.py` `0` diff, `0` migration DB, `0` đổi hành vi.
+- **Các collaborator mới (100% đạt trần `<= 450 LOC/file`, `<= 350 LOC/class`, `<= 75 LOC/hàm`, `CC <= 12`, sạch Rule H5):**
+  - `action_context.py` (`ActionContext`, `EventSink`)
+  - `cu_session_helpers.py`, `cu_session_lifecycle.py` (`CuSessionLifecycle`), `cu_session_updater.py` (`CuSessionUpdater`)
+  - `host_tool_risk.py` (risk evaluator thuần, password guard, preflight, schema validation)
+  - `autonomous_job_handler.py` (`AutonomousJobToolHandler`)
+  - `host_call_guards.py` (`HostCallGuards`, `HostCallTarget`)
+  - `host_call_approval_gate.py` (`HostCallApprovalGate`, `ApprovalGateInput`)
+  - `host_call_dispatch.py` (self-host local, remote XTP + LATM self-debug, hybrid screenshot detach, post-call hints)
+  - `host_call_pipeline.py` (`HostCallPipeline`)
+  - `meta_tool_handler.py` (`handle_meta_tool_call`) & `orchestrator_wiring.py` (`wire_orchestrator`, `resolve_host_call_pipeline`, `run_emergency_stop`)
+  - `orchestrator.py` rút gọn còn **`449 LOC`** (`-85.7%`), xóa sạch **14 mục** khỏi `backend/tests/code_budget_baseline.json` (`Files 36->35`, `Classes 12->11`, `Funcs 114->109`, `CC>12 185->178`, `0` mục `orchestrator.py` còn lại).
+- **Kiểm chứng trên Windows (`xuna_test` PostgreSQL 16.15):**
+  - `ruff check src tests migrations scripts`: **0 lỗi**; `mypy`: **0 lỗi / 281 tệp**; `alembic upgrade head`: OK.
+  - `scripts/check_code_budget.py` & `scripts/check_code_health.py --check`: **PASS** (`TOTAL`: `148` files, `95` classes, `281` funcs, `444` `CC>12`, `7` legacy mobile layers).
+  - Full PostgreSQL `pytest -q -p no:cacheprovider`: **`1,631/1,634` PASS** ở lượt đầu (3 ca fail duy nhất trong `e2e_watch` do `monkeypatch.setattr(orch_mod, "APPROVAL_TTL_SECONDS", ...)`). Sau khi bổ sung đọc động `APPROVAL_TTL_SECONDS`: chạy lại toàn bộ `tests/e2e_watch` + `test_code_budget.py` + `test_architecture.py` + `test_wave_c_backend.py` (Rule H5) **`52/52` PASS**; sau khi dọn 1 alias thừa `_truncate_value`: `ruff`/`mypy`/`test_code_budget.py`/`test_architecture.py` **`6/6` PASS**.
+- **Chưa chạy (H8):** không chạy lại trọn bộ 10 phút full PostgreSQL `pytest` sau bản chỉnh 2 dòng dọn alias `_truncate_value` không dùng; chưa test live với server/điện thoại thật.
+- **Việc tiếp theo:** xác nhận commit/push (Bước 1 + Đợt R1), hoặc tiếp tục sang Đợt R2 (`desktop/`: `ComputerUseSessionManager` `5,005 LOC`) / Đợt R3 (`mobile/`: dọn sạch 7 lỗi biên tầng `presentation -> data` & tách `HomeController` `3,781 LOC`).
+
+## 2026-11-27 — Bộ Quy chuẩn Clean Code & Khóa trần Ratchet tự động đa repo (Bước 1; `docs/`, `AGENTS.md`, `scripts/`, `.github/`, `backend/`, `desktop/`, `mobile/`, `firmware/`; chưa commit/push)
+
+- **Quy chuẩn chuẩn công nghiệp (chủ dự án duyệt 2026-11-27 — Mức Cân bằng):** ban hành [XUNA_CODE_STANDARDS.md](docs/architecture/XUNA_CODE_STANDARDS.md) tích hợp thực hành đã kiểm chứng (Google Eng Practices, Deep Modules, Stripe/Meta Monotonic Ratchet & Fitness Functions, Parse-Don't-Validate, CQS, Rule of Three, NASA/JPL embedded C++11, chống lách luật & quy trình refactor bảo toàn hành vi) và nối vào `AGENTS.md` gốc + `backend/AGENTS.md`, `desktop/AGENTS.md`, `mobile/AGENTS.md`:
+  - **Ngưỡng cứng (code mới & sau refactor):** File `<= 450 LOC` (UI Flutter `<= 250 LOC`), Class/Struct/Extension `<= 350 LOC`, Function/Method `<= 75 LOC`, McCabe Cyclomatic Complexity `<= 12`.
+  - **Khóa trần giảm dần (Monotonic Ratchet):** khóa toàn bộ nợ cũ trong `code_budget_baseline.json` riêng của từng repo (`+0` tăng dòng/complexity, cấm vi phạm mới, cấm nới trần `budgets` trong JSON, chỉ hỗ trợ hạ trần `--shrink` / `--shrink-baseline`).
+- **Rào chắn tự động theo từng submodule (0 phụ thuộc mới, `pubspec.lock` `0` diff):**
+  - `backend/`: `scripts/check_code_budget.py` (Python AST) + `tests/test_code_budget.py` + `tests/code_budget_baseline.json` (khóa `36` files, `12` classes, `114` funcs, `185` `CC>12`, `0` layers).
+  - `desktop/packages/xuna_xtp/`: `test/support/code_budget_guard.dart` + `test/code_budget_cli.dart` + `test/architecture_and_budget_test.dart` + `test/code_budget_baseline.json` (khóa tính thuần Dart `0` Flutter/`dart:io`, `15` files, `1` class, `12` funcs, `49` `CC>12`).
+  - `desktop/`: `test/code_budget_cli.dart` + `test/architecture_and_budget_test.dart` + `test/code_budget_baseline.json` (khóa biên không import Flutter UI trong feature logic, phủ Dart + native Swift/C++: `45` files, `37` classes, `60` funcs, `74` `CC>12`, `0` layers).
+  - `mobile/`: `test/helpers/code_budget_guard.dart` + `test/code_budget_cli.dart` + `test/architecture_and_budget_test.dart` + `test/code_budget_baseline.json` (khóa biên Clean Architecture `domain`/`data`/`presentation`/`core`/`shared`: `45` files, `35` classes, `80` funcs, `60` `CC>12`, khóa `7` rò rỉ `presentation -> data` cũ trong `home_*`).
+  - `firmware/`: `tools/check_code_budget.py` (kèm kiểm purity `lib/xuna_core/` & `--self-test` H7, loại trừ `src/assets/` & `lib/qrcodegen/`) + `tools/code_budget_baseline.json` (`8` files, `11` classes, `20` funcs, `83` `CC>12`, `0` layers).
+  - Root `xuna_pet`: `scripts/check_code_health.py` (dashboard tổng hợp `TOTAL: 149 files, 96 classes, 286 funcs, 451 CC>12, 7 layers` + kiểm chéo `--check`) và job CI `code_standards` trong `.github/workflows/ecosystem-ci.yml`.
+- **Kiểm chứng tuần tự trên Windows:**
+  - `scripts/check_code_health.py --check`: **PASS** (gồm `firmware` `--self-test` + check PASS).
+  - `ruff format --check` (4 tệp Python mới) & `ruff check` (toàn `backend` + scripts mới): **0 lỗi**; `mypy` (`backend/`): **0 lỗi / 269 tệp**; `pytest tests/test_code_budget.py tests/test_architecture.py`: **`6/6` PASS** (gồm test H7).
+  - `xuna_xtp`: `fvm dart analyze --fatal-infos` **0 lỗi**, full `fvm dart test` **`295/295` PASS**.
+  - `desktop`: `fvm flutter analyze --no-pub` **0 lỗi**, full `fvm flutter test --no-pub` **`444/444` PASS**, `pubspec.lock` **`0` diff**.
+  - `mobile`: `fvm flutter analyze --no-pub` **0 lỗi**, full `fvm flutter test --no-pub` **`758/758` PASS**, `pubspec.lock` **`0` diff**.
+- **Chưa chạy (H8):** full `backend` PostgreSQL `pytest` (`1,630+` test) và PlatformIO `firmware` native/ESP32 (vì phiên này không sửa bất kỳ tệp production nào trong `backend/src/`, `migrations/` hay `firmware/src/`).
+- **Việc tiếp theo:** chủ dự án chọn đợt tách God Class đầu tiên (R1 `backend/actions`, R2 `desktop/`, hay R3 `mobile/`), hoặc xác nhận commit/push Bước 1 trước khi bắt đầu Đợt R1.
 
 ## 2026-11-26/27 — Kiểm chứng macOS (`XUNA.app`, Swift `RunnerTests`, APFS `clonefile`, live `25/25`) & nạp + kiểm chứng phần cứng thật ESP32-S3 `F3-M1`–`F3-M3` (`desktop/`, `firmware/`, `mobile/`, `docs/`; chưa commit/push)
 

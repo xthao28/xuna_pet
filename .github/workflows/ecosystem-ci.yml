@@ -5,6 +5,18 @@ on:
   pull_request:
 
 jobs:
+  code_standards:
+    name: code-standards (cross-repo ratchet & firmware purity)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/check_code_health.py --check
+
   xuna_shared:
     name: xuna_shared (pure Dart shared types & BLE constants)
     runs-on: ubuntu-24.04
