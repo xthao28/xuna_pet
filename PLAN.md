@@ -1,6 +1,6 @@
 # XUNA — Work Plan
 
-Last updated: **2026-11-21** (Asia/Ho_Chi_Minh).
+Last updated: **2026-11-27** (Asia/Ho_Chi_Minh).
 
 Read [AGENTS.md](AGENTS.md) for canonical instructions and [PROCESS.md](PROCESS.md) for current context. This file owns the ordered task list and task status. [CHANGELOG.md](CHANGELOG.md) records work actually performed; [M01 validation record](docs/roadmap/milestones/M01-bring-up.md) owns detailed acceptance evidence.
 
@@ -576,3 +576,15 @@ Plan & wave records: [UDC-18-clawbot-upgrade-plan.md](docs/roadmap/device-contro
 ## Trust & Fluency upgrade plan (Proposed) — 2026-11-26
 
 Proposed, not approved: [XUNA_UPGRADE_PLAN_2026-11-26.md](docs/roadmap/XUNA_UPGRADE_PLAN_2026-11-26.md). P0 Wave 3 debt → P1 cheap honesty wins (U3–U5) → P2 Wave 4 draft workspace and effect-bound approval (F1, ADR-0019) → P3 cryptographic pet approval (F3) → P4 declarative capability adapters and manifest-only Foundry → P5 personal eval lab. Owner decisions D1–D10 are listed there. "Current priority" above is unchanged until the owner approves.
+
+## Wave 5 Practical Utility Plan (`W5-1`–`W5-5`) — 2026-11-27
+
+Approved plan (`D1–D9`, 2026-11-27): [XUNA_WAVE5_UTILITY_PLAN_2026-11-27.md](docs/roadmap/XUNA_WAVE5_UTILITY_PLAN_2026-11-27.md), governed by [XUNA_SECURITY_AND_TEAMWORK_RULES.md](docs/architecture/XUNA_SECURITY_AND_TEAMWORK_RULES.md) (`S1–S7`, `T1–T6`).
+
+| ID | Status | Task | Evidence / Next Action |
+| --- | --- | --- | --- |
+| `W5-1` | Done on host (`M0`–`M5`) — 2026-11-27; physical device/FCM/Gradle/Xcode/macOS checks pending (`H8`) | **Away-from-Desk Loop:** BLE-decoupled Remote Chat + opt-in local chat history (`D1`, `<= 100` msgs, local-only under `U0`) + content-free FCM Push (`S1`: `notifications/`) + Ephemeral Artifact Transfer (`S2`: `fs.export_artifact`, `artifacts/`, `FsArtifactExporter`, `HomeArtifactAttachmentCard`) | Windows host sequential checks PASS (`backend` `1,712 passed` incl. `e2e_w5_1/` `14/14` / `ruff` `0` / `mypy` `0/362` + `0/7`, `xuna_xtp` `305/305`, `desktop` `443/443`, `mobile` `791/791`, `check_code_health.py` `0` layers, `0` baseline growth, `firmware/` `0` diff) |
+| `W5-2` | Approved (`D1–D9`) — Pending | **Multimodal Images & Hardened Docs (`S3`):** `U3M` consent, client EXIF strip, zero raw media retention, hardened PDF/DOCX/XLSX parsers (`pypdf`, `python-docx`, `openpyxl`, `defusedxml`) | Pending `ADR-0023` Contract Lock after `W5-1` |
+| `W5-3` | Approved (`D1–D9`) — Pending | **Long Audio & Meeting Capture (`S4`):** Visible recording indicator, chunked zero-retention streaming (`<= 60s`/chunk, `<= 90m` max), notes & action items | Pending `ADR-0024` Contract Lock |
+| `W5-4` | Approved (`D1–D9`) — Pending | **Durable Workflows & Safe Schedules/Watchers (`S5`):** PostgreSQL persistence (zero `InMemory*` production wiring), unattended R1/R2-only with `AWAITING_R3_CHECKPOINT` + Push, circuit breaker & quiet hours | Pending `ADR-0025` Contract Lock |
+| `W5-5` | Approved (`D1–D9`) — Pending | **SSRF-Safe Web Retrieval (`S6`) & Local Hardware Safety Gate (`S7`):** `web.search`/`web.fetch` (`XUNA_WEB_SEARCH_PROVIDER` Brave/SearXNG, fail-closed IP/redirect validation) + loopback `0600`-token external agent safety gate | Pending `ADR-0026` Contract Lock |
