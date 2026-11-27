@@ -2,7 +2,15 @@
 
 Last updated: **2026-11-27** (Asia/Ho_Chi_Minh).
 
-## 2026-11-27 — Đợt R2 Clean Code: Giải phẫu God Class `ComputerUseSessionManager` (`desktop/` `2b2e367`, `docs/`; đã commit cục bộ nhánh `dev`, chưa push)
+## 2026-11-27 — Đợt R3-B Clean Code: Giải phẫu 2 God UI Widget `HomeSymbioticLifeCard` & `HomeKnowledgeManageSheet` (`mobile/` `fdef398`, `docs/`; đã commit cục bộ nhánh `dev`, chưa push)
+
+- **Tách cấu trúc bảo toàn 100% API, `Key` & hành vi (`mobile/lib/features/home/presentation/widgets/`, `pubspec.lock` `0` diff):**
+  - `HomeSymbioticLifeCard`: **`2,032 LOC -> 213 LOC`** (`-89.5%`, xóa sạch **16/16** mục vi phạm khỏi baseline) sang 15 widget/dialog chuẩn UI `<= 250 LOC` dưới `widgets/symbiotic/` (đồng thời gộp shell bottom-sheet và `dispose` chuẩn `TextEditingController`).
+  - `HomeKnowledgeManageSheet`: **`1,222 LOC -> 182 LOC`** (`-85.1%`, xóa sạch **6/6** mục vi phạm khỏi baseline) sang 8 widget/tab chuẩn UI `<= 250 LOC` dưới `widgets/knowledge/`.
+- **Hạ trần Ratchet Baseline (`mobile/test/code_budget_baseline.json`):** xóa sạch **22/22** mục (`mobile` hạ còn `41` files / `33` classes / `57` funcs / `47` `CC>12` / **`0` layers**; toàn dự án còn `143` files / `90` classes / `256` funcs / `427` `CC>12` / **`0` layers**).
+- **Kiểm chứng (Windows):** `fvm flutter analyze --no-pub` **0 lỗi**, `fvm dart run test/code_budget_cli.dart --shrink` **PASS**, full `fvm flutter test --no-pub --concurrency=4` **`758/758` PASS**, `scripts/check_code_health.py --check` **PASS**. Chưa chạy UI thật trên điện thoại.
+
+## 2026-11-27 — Đợt R2 Clean Code: Giải phẫu God Class `ComputerUseSessionManager` (`desktop/` `2b2e367`, `xuna_pet` `4e2fb64`; đã commit cục bộ nhánh `dev`, chưa push)
 
 - **Tách cấu trúc bảo toàn hành vi (`desktop/lib/features/computer_use/`):** rút gọn `computer_use_session_manager.dart` từ **`5,005 LOC -> 339 LOC`** (`-93.2%`, re-export nguyên vẹn mọi kiểu public, `0` sửa ở cả 15 tệp importer/test hiện hữu, `pubspec.lock` `0` diff) thành 24 tệp cộng tác chuẩn `<= 450/350/75/12`:
   - 5 tệp nền & tool (`cu_observations`, `cu_hybrid_normalizer`, `cu_provider`, `cu_session_models`, `cu_tool_handlers`).
