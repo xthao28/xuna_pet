@@ -2,7 +2,13 @@
 
 Last updated: **2026-11-27** (Asia/Ho_Chi_Minh).
 
-## 2026-11-27 — Đợt R5 Clean Code: Giải phẫu `backend/` `cross_host_pipelines.py` & `watch_coordinator.py` (`backend/` `d6d2aa9`, `docs/`; đã commit cục bộ nhánh `dev`, chưa push)
+## 2026-11-27 — Đợt R6 Clean Code: Giải phẫu `firmware/include/HidManager.h` (`firmware/` `3be821d`, `docs/`; đã commit cục bộ nhánh `dev`, chưa push)
+
+- **Tách cấu trúc C++11 bảo toàn 100% API & hành vi (`firmware/include/`, `lib/xuna_core/` `0` diff):** rút gọn `include/HidManager.h` từ **`1,317 LOC -> 357 LOC`** (`-72.9%`) sang 9 header cộng tác chuẩn `<= 450/350/75/12` dưới `include/hid/` (`HidTypes`, `HidBondNvs`, `HidGattSetup`, `HidGattTransport`, `HidPeerLinkManager`, `HidEventQueues`, `HidInteractionSteps`, `HidCommands`, `HidDiagnosticsSerial`).
+- **Hạ trần Ratchet Baseline (`firmware/tools/code_budget_baseline.json`):** xóa sạch **11/11** mục của `include/HidManager.h` (`firmware` hạ còn `7` files / `10` classes / `17` funcs / `77` `CC>12` / `0` layers; toàn dự án còn `138` files / `87` classes / `233` funcs / `389` `CC>12` / **`0` layers**).
+- **Kiểm chứng (Windows, PlatformIO):** `check_code_budget.py --self-test` & `--shrink-baseline` PASS, `xuna_core` purity PASS, `pio test -e native` **`428/428` PASS**, `pio run -e xuna_t_display_s3` **SUCCESS** (`RAM 60,848 B`, `Flash 3,952,313 B`), `pio run -e xuna_ams` **SUCCESS** (`RAM 61,032 B`, `Flash 3,959,241 B`), `scripts/check_code_health.py --check` **PASS**. Chưa nạp thử board ESP32-S3 vật lý.
+
+## 2026-11-27 — Đợt R5 Clean Code: Giải phẫu `backend/` `cross_host_pipelines.py` & `watch_coordinator.py` (`backend/` `d6d2aa9`, `xuna_pet` `e634e77`; đã commit cục bộ nhánh `dev`, chưa push)
 
 - **Tách cấu trúc bảo toàn 100% API, hành vi & sạch Rule H5 (`backend/src/xuna_backend/modules/actions/application/`, `workflows.py` `0` diff, `0` migration):**
   - `cross_host_pipelines.py`: **`2,982 LOC -> 222 LOC`** (`-92.6%`) sang 13 module `pipeline_*.py` chuẩn `<= 450/350/75/12`.
