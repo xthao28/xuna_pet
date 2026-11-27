@@ -2,6 +2,14 @@
 
 Last updated: **2026-11-27** (Asia/Ho_Chi_Minh).
 
+## 2026-11-27 — Dọn dẹp Cộng sinh & OmniForge/Claw (Gói 1; `desktop/` `d3ba557`, `backend/` `82ce1d4`, `mobile/` `d8dfd38`; đã commit cục bộ nhánh `dev`, chưa push)
+
+- **Cắt bỏ triệt để bloat giả/hardcode (`132` tệp, `+1,450 / -27,671` dòng, giảm ròng **`-26,221 LOC`**, xóa `56` tệp):**
+  - **`desktop/` + `xuna_xtp` (`d3ba557`, `-16,069 LOC` net):** loại bỏ 25 tool OmniForge/Claw/Symbiotic khỏi schema & validator (`106 -> 81` static descriptors, `94 -> 69` desktop `tools/list`), tách sạch 12 tool Computer Use (`computer_use_catalog.dart`, `computer_use_input_catalog.dart`) và 3 tiện ích thật (`system_vitals_catalog.dart`, `workspace_validators.dart`); xóa 20 file dead service/UI/runner/test (bỏ tab Symbiotic & tray `quick_capsule`), rút `desktop_agent_controller.dart` (`1,039 -> 587 LOC`).
+  - **`backend/` (`82ce1d4`, `-4,342 LOC` net):** xóa module `modules/symbiotic/`, `code_synthesizer.py` và 4 bộ unit test cũ; xóa 25 tool khỏi `catalog.py`, `action_summary.py`, `prompts.py`, `hosts/domain/entities.py`; bỏ 7 workflow template dư thừa khỏi `workflows.py` (`5,118 -> 4,056 LOC`) & `tool_names.py`; chuyển `mesh__teleport` workspace sang dùng tool thật `workspace.git_summary` + `workspace.open`.
+  - **`mobile/` (`d8dfd38`, `-5,810 LOC` net):** xóa 20 file UI/service cộng sinh dư thừa (gồm `HomeSymbioticLifeCard`, `widgets/symbiotic/`, và `HomeSymbioticChatRouter` cướp link/ghi chú trong chat), rút `board_workflow_slot.dart` (`1,282 -> 616 LOC`) & `home_controller.dart` (`1,627 -> 1,517 LOC`), dọn gọn `HomeOverviewTab`, `HomeDeviceTab` (3 tab), `HomeJournalTab`; giữ nguyên 100% 7 Color Themes (`HomeColorThemeCard`) và Home Screen Widget / Chameleon Icon / Quick Shortcuts (`HomeWidgetConfigSheet`, `HomeLauncherStudioService`, `XunaLauncherWidgetBridge`).
+- **Hạ trần Ratchet Baseline & Kiểm chứng (Windows):** `xuna_xtp` analyze `0` / `295/295` (`9` mục giảm); `desktop` analyze `0` / `425/425` (`54` mục giảm); `backend` `ruff` `0` / `mypy` `0/295` / PostgreSQL `1,620/1,620` (`30` mục giảm, gồm drift check 81 tool `xuna_xtp`); `mobile` analyze `0` / `752/752` (`17` mục giảm, `0` layers); `scripts/check_code_health.py --check` **PASS** (`TOTAL`: `125` files / `77` classes / `209` funcs / `367` `CC>12` / **`0` layers**).
+
 ## 2026-11-27 — Đợt R6 Clean Code: Giải phẫu `firmware/include/HidManager.h` (`firmware/` `3be821d`, `docs/`; đã commit cục bộ nhánh `dev`, chưa push)
 
 - **Tách cấu trúc C++11 bảo toàn 100% API & hành vi (`firmware/include/`, `lib/xuna_core/` `0` diff):** rút gọn `include/HidManager.h` từ **`1,317 LOC -> 357 LOC`** (`-72.9%`) sang 9 header cộng tác chuẩn `<= 450/350/75/12` dưới `include/hid/` (`HidTypes`, `HidBondNvs`, `HidGattSetup`, `HidGattTransport`, `HidPeerLinkManager`, `HidEventQueues`, `HidInteractionSteps`, `HidCommands`, `HidDiagnosticsSerial`).
@@ -973,7 +981,8 @@ Tham khảo thiết kế OpenClaw (MIT, clone vào scratchpad để đọc; khô
 - **Công tắc chế độ trả lời:** Thanh trò chuyện có thêm nút chuyển nhanh giữa ba chế độ Tự động, Chuyên sâu và Trò chuyện, đồng thời cho phép nhập câu hỏi dài tối đa 8.000 ký tự khi ở chế độ Tự động hoặc Chuyên sâu.
 - **Tách riêng lời nói trên mạch và chi tiết trên ứng dụng:** Khi XUNA trả lời chuyên sâu, màn hình thiết bị hiện phụ đề «Để mình xem kỹ nhé…» rồi chỉ hiện và đọc câu tóm tắt ngắn gọn; phần giải thích chi tiết (bố cục Markdown, các bước, mã nguồn) hiện trong thẻ xem trước ngay dưới tin nhắn kèm nút «Xem chi tiết» và «Sao chép».
 - **Gửi trạng thái ô lĩnh vực từ thiết bị:** Cả lượt nhắn chữ lẫn giọng nói đều gửi danh sách các ô lĩnh vực đang hoạt động hoặc tạm nghỉ trên thiết bị để máy chủ chọn đúng ngữ cảnh.
-- Ứng dụng 318/318 bài kiểm thử PASS, lutter analyze 0 lỗi. Chưa thử với AI thật và trên điện thoại.
+- Ứng dụng 318/318 bài kiểm thử PASS, 
+lutter analyze 0 lỗi. Chưa thử với AI thật và trên điện thoại.
 
 ## 2026-10-29 — Máy chủ hỗ trợ chế độ trả lời chuyên sâu (Knowledge Expert KX-1)
 

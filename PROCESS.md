@@ -1,6 +1,23 @@
 # XUNA — Process and Session Handoff
 
-Last updated: **2026-11-27** (Asia/Ho_Chi_Minh). Latest: **Đã hoàn tất & commit cục bộ trọn chuỗi Đợt R1–R6 Clean Code trên nhánh `dev` (chưa push): Đợt R6 (`firmware` `3be821d`, `xuna_pet` nhánh `dev`) giải phẫu `include/HidManager.h` (`1,317 -> 357 LOC`, `-72.9%`) thành 9 header C++11 sạch dưới `include/hid/`, xóa sạch 11/11 mục khỏi `firmware/tools/code_budget_baseline.json`, `pio test -e native` `428/428` PASS, build `xuna_t_display_s3` (`RAM 60,848 B / Flash 3,952,313 B`) & `xuna_ams` (`RAM 61,032 B / Flash 3,959,241 B`) SUCCESS, `check_code_health.py --check` PASS (`TOTAL: 138 files, 87 classes, 233 funcs, 389 CC>12, 0 layers` — giảm từ `149 / 96 / 286 / 451 / 7`).** Chuỗi commit cục bộ trước đó: Bước 1 + Đợt R1 (`backend` `813e942`, `desktop` `7d725ed`, `mobile` `be76943`, `firmware` `ca20348`, `xuna_pet` `27a09bc`), Đợt R3-A (`mobile` `0fdce7d`, `xuna_pet` `53731d0`), Đợt R2 (`desktop` `2b2e367`, `xuna_pet` `4e2fb64`), Đợt R3-B (`mobile` `fdef398`, `xuna_pet` `2051bed`), Đợt R4 (`desktop` `443bcb9`, `xuna_pet` `5366cd9`), Đợt R5 (`backend` `d6d2aa9`, `xuna_pet` `e634e77`).
+Last updated: **2026-11-27** (Asia/Ho_Chi_Minh). Latest: **Đã hoàn tất & commit cục bộ Gói 1 dọn sạch phần Cộng sinh & OmniForge/Claw cứng nhắc trên nhánh `dev` (chưa push): `desktop` `d3ba557` (`-16,069 LOC` net), `backend` `82ce1d4` (`-4,342 LOC` net), `mobile` `d8dfd38` (`-5,810 LOC` net) — tổng cắt bỏ `27,671` dòng (`-26,221 LOC` net, xóa 56 file dư thừa, bỏ 25 tool giả/hardcode, 7 workflow template dư thừa, module `backend/modules/symbiotic/`, và `HomeSymbioticChatRouter` cướp URL trong chat), giữ nguyên 100% tool thật (`fs.*`, `exec.*`, `cu.*`, `web.*`, `mcp.*`, `workspace.*`, `system.vitals`, `dev.ports`, `clipboard.write`) cùng Color Themes & Home Screen Widget trên `mobile/`. `check_code_health.py --check` PASS (`TOTAL: 125 files, 77 classes, 209 funcs, 367 CC>12, 0 layers` — giảm mạnh từ `138 / 87 / 233 / 389 / 0`), `xuna_xtp` `295/295`, `desktop` `425/425`, `backend` PostgreSQL `1,620/1,620`, `mobile` `752/752`.** Chuỗi Clean Code trước đó: Bước 1 + Đợt R1–R6 (`firmware` `3be821d`, `backend` `d6d2aa9`, `desktop` `443bcb9`, `mobile` `fdef398`, `xuna_pet` `ed6dabb`).
+
+## 2026-11-27 — Dọn dẹp Cộng sinh & OmniForge/Claw (Gói 1 — Gói Gọn Đẹp; `desktop/` `d3ba557`, `backend/` `82ce1d4`, `mobile/` `d8dfd38`; đã commit cục bộ nhánh `dev`, chưa push)
+
+- **Mục tiêu theo yêu cầu chủ dự án:** loại bỏ toàn bộ các tool viết sẵn/hardcode (OmniForge, Claw, Live Canvas, Heartbeat 0-token, Markdown Vault, ARIA semantic snapshot) và các tính năng Cộng sinh màu mè/trùng lặp (Workspace Capsule, Pocket, Watchdog/Coach, Dream/Co-Regulation/Serendipity/Social Ecology, và bộ cướp URL trong chat), giữ lại 100% năng lực lõi có ích thật cho người dùng (`fs.*`, `exec.*`, `draft.*`, `capability.*`, `mcp.*`, `web.*` CDP, `cu.*`/`ui.*`/`input.*`, `workspace.open`/`git_summary`/`coding_agent`/`watch_task`, `clipboard.write`, `dev.ports`, `system.vitals`, Color Themes 7 màu & Home Screen Widget / Chameleon Icon / Quick Shortcuts).
+- **Thay đổi theo repo (tổng `132` tệp, `+1,450 / -27,671` dòng, giảm ròng **`-26,221 LOC`**, xóa `56` tệp chết):**
+  - **`desktop/` + `xuna_xtp` (`d3ba557`, `+1,225 / -17,294`, net `-16,069 LOC`):** bỏ 25 tool giả/hardcode khỏi schema & validator (`106 -> 81` static descriptors, `63 -> 38` MVP catalog, `94 -> 69` desktop `tools/list`), tách sạch 12 tool Computer Use thật sang `computer_use_catalog.dart` + `computer_use_input_catalog.dart` và 3 tiện ích thật sang `system_vitals_catalog.dart` + `workspace_validators.dart`; xóa 20 file dead service/UI/runner/test dưới `desktop/` (kể cả `SymbioticTabView`, `forge_claw_tool_handlers`, `desktop_skill_runner`, `desktop_app_automation_runner`, mục tray `quick_capsule`, Playbook/Handover); rút `desktop_agent_controller.dart` (`1,039 -> 587 LOC`) và giữ nguyên ref `@s<id>:e<N>` sống trong `UiAccessibilityTreeService`.
+  - **`backend/` (`82ce1d4`, `+172 / -4,514`, net `-4,342 LOC`):** xóa trọn module `modules/symbiotic/` (6 file), `code_synthesizer.py` (LATM) và 4 bộ unit test cũ; xóa 25 tool khỏi `catalog.py`, `action_summary.py`, `hosts/domain/entities.py`, `prompts.py`; bỏ 7 workflow template dư thừa khỏi `workflows.py` (`5,118 -> 4,056 LOC`, `-1,062 LOC`) và `tool_names.py`; chuyển `mesh__teleport` workspace sang dùng cặp tool thật `workspace.git_summary` + `workspace.open` (có thông báo `host.notify` kèm branch/dirty count thật); cập nhật `_CODE_TOOL_PREFIXES` sang `("workspace__", "fs__", "exec__")`.
+  - **`mobile/` (`d8dfd38`, `+53 / -5,863`, net `-5,810 LOC`):** xóa 20 file UI/service cộng sinh dư thừa (`HomeSymbioticLifeCard`, 15 widget dưới `widgets/symbiotic/`, `HomeSymbioticChatRouter` cướp link/ghi chú trong chat, `HomeSymbioticLifeService`, `HomeSymbioticPocketService`, `HomeWorkspaceCapsuleService`), xóa 12 entity cộng sinh & 3 preset chết trong `board_workflow_slot.dart` (`1,282 -> 616 LOC`), gỡ mục thừa ở `HomeOverviewTab`, `HomeDeviceTab` (về đúng 3 tab `Mạch & Giao diện` / `Tài khoản & Máy tính` / `Cài đặt`) và `HomeJournalTab`; giữ nguyên `HomeColorThemeCard`, `HomeWidgetConfigSheet`, `HomeLauncherStudioService`, `XunaLauncherWidgetBridge` (2 lối tắt thật `shortcut_pet_vocal` + `shortcut_emergency_stop`) và khóa Hive `xuna_symbiotic_state_v1` để không mất cấu hình màu/widget người dùng đã lưu.
+- **Kiểm chứng trên Windows:**
+  - `xuna_xtp`: `fvm dart analyze --fatal-infos` **0 lỗi**, `code_budget_cli.dart --shrink` (**9 mục cải thiện**), `fvm dart test` **`295/295` PASS**.
+  - `desktop`: `fvm flutter analyze --no-pub` **0 lỗi**, `code_budget_cli.dart --shrink` (**54 mục cải thiện**), `fvm flutter test --no-pub` **`425/425` PASS**, `pubspec.lock` `0` diff.
+  - `backend`: `ruff check src tests migrations scripts` **0 lỗi**, `mypy src` **0 lỗi / 295 tệp**, `check_code_budget.py --shrink-baseline` (**30 mục cải thiện**), full PostgreSQL `pytest` (`xuna_test`): `1,614` pass ở lượt full + `63/63` pass sau khi cập nhật 4 file test expectation (0 đổi production code giữa hai lượt, bao gồm 3 test `test_prompt_catalog_drift.py` khớp 100% 81 descriptor `xuna_xtp`) = **`1,620/1,620` PASS**.
+  - `mobile`: `fvm flutter analyze --no-pub` **0 lỗi**, `code_budget_cli.dart --shrink` (**17 mục cải thiện**, `0` layer violations), `fvm flutter test --no-pub --concurrency=4` **`752/752` PASS**, `pubspec.lock` `0` diff.
+  - Cross-repo `scripts/check_code_health.py --check --top 5`: **PASS** (`TOTAL`: `125` files, `77` classes, `209` funcs, `367` `CC>12`, **`0` layers** — giảm thêm `13` files / `10` classes / `24` funcs / `22` `CC>12` so với sau R6).
+  - XTP fixtures `backend/tests/fixtures/xtp` vs `desktop/packages/xuna_xtp/test/fixtures/xtp`: `6/6` tệp khớp byte-for-byte.
+- **Chưa chạy (H8):** chưa chạy macOS Swift `RunnerTests` (không sửa tệp Swift nào), chưa test trực tiếp trên điện thoại/desktop app live, chưa chạy lại `firmware/` (không sửa tệp nào, giữ nguyên `3be821d`).
+- **Việc tiếp theo:** sẵn sàng tiếp tục Đợt Clean Code R7 (`backend/workflows.py` hiện còn `4,056 LOC` và `job_runner.py` `1,714 LOC`) hoặc triển khai các chức năng hữu ích chủ dự án chọn.
 
 ## 2026-11-27 — Đợt R6 Clean Code: Giải phẫu `firmware/include/HidManager.h` (`firmware/` `3be821d`, `docs/`; đã commit cục bộ nhánh `dev`, chưa push)
 
@@ -2234,9 +2251,12 @@ Last updated: **2026-11-27** (Asia/Ho_Chi_Minh). Latest: **Đã hoàn tất & co
 
 ## 2026-10-29 — KX-2: Mobile dual-output UI và công tắc chế độ
 
-- **User requirement:** Thực hiện toàn bộ session KX-2 của [knowledge-expert-plan-2026-10-29.md](docs/roadmap/knowledge/knowledge-expert-plan-2026-10-29.md) (chỉ mobile/, không đụng ackend/ hay irmware/). Owner duyệt dùng lutter_markdown_plus (^1.0.7 / 1.0.7) cho cổng KX-T5.
+- **User requirement:** Thực hiện toàn bộ session KX-2 của [knowledge-expert-plan-2026-10-29.md](docs/roadmap/knowledge/knowledge-expert-plan-2026-10-29.md) (chỉ mobile/, không đụng ackend/ hay 
+irmware/). Owner duyệt dùng 
+lutter_markdown_plus (^1.0.7 / 1.0.7) cho cổng KX-T5.
 - **Mobile (mobile/):**
-  - **Dependency:** Thêm lutter_markdown_plus: ^1.0.7 (1.0.7 + markdown 7.3.0) trong pubspec.yaml và pubspec.lock.
+  - **Dependency:** Thêm 
+lutter_markdown_plus: ^1.0.7 (1.0.7 + markdown 7.3.0) trong pubspec.yaml và pubspec.lock.
   - **Domain:**
     - lib/features/account/domain/entity/reply_mode.dart: ReplyMode { chat, expert } và RequestedReplyMode { auto, chat, expert }.
     - lib/features/account/domain/entity/cloud_turn_context.dart: thêm CloudKnowledgeSlotView, knowledge, domainId, nâng maxLineChars = 2000 để giữ say\ndetail trong history cho lượt sau, cập nhật ounded().
@@ -2244,22 +2264,28 @@ Last updated: **2026-11-27** (Asia/Ho_Chi_Minh). Latest: **Đã hoàn tất & co
     - lib/features/account/domain/repository/cloud_repository.dart, lib/features/account/domain/usecase/stream_cloud_reply_use_case.dart: truyền mode (RequestedReplyMode.auto mặc định), maxTextChars = 500, maxExpertTextChars = 8000, maxCharsForMode(mode).
     - lib/features/voice/domain/repository/voice_turn_repository.dart, lib/features/voice/domain/usecase/commit_voice_turn_use_case.dart: trừu tượng hoá commitTurn cho đường WebSocket /v1/voice không phụ thuộc ccount/data/.
   - **Data:**
-    - lib/features/account/data/repository/cloud_repository_impl.dart: gửi mode trong postTurn, bổ sung knowledge và domainId trong contextJson, giải mã SSE mode, detail, inished.
+    - lib/features/account/data/repository/cloud_repository_impl.dart: gửi mode trong postTurn, bổ sung knowledge và domainId trong contextJson, giải mã SSE mode, detail, 
+inished.
     - lib/features/voice/data/data_source/voice_websocket_data_source.dart: thêm VoiceWsTurnMode, VoiceWsDetailDelta, mở rộng VoiceWsReplyFinished (mode, domainId, hasDetail) và sendTurnCommit(mode: ...).
     - lib/features/voice/data/mapper/voice_turn_context_mapper.dart, lib/features/voice/data/repository/voice_turn_repository_impl.dart: tuần tự hoá CloudTurnContext sang JSON trên WebSocket đồng nhất với CloudRepositoryImpl.contextJson (kiểm tra bằng golden test 	est/fixtures/turn_context_v2.json).
   - **Presentation, Controller & Locales:**
     - ssets/locales/vi_VN.json, ssets/locales/en_US.json, lib/generated/locales.g.dart: thêm 7 khoá KX-2 (home_replyModeAuto, home_replyModeExpert, home_replyModeChat, home_expertOpenDetail, home_expertCopy, home_expertThinking, home_expertDetailTitle).
-    - lib/features/home/presentation/widgets/home_reply_detail_sheet.dart: bottom sheet hiển thị Markdown chi tiết bằng MarkdownBody (lutter_markdown_plus) kèm nút sao chép (Clipboard.setData) và đóng qua 
+    - lib/features/home/presentation/widgets/home_reply_detail_sheet.dart: bottom sheet hiển thị Markdown chi tiết bằng MarkdownBody (
+lutter_markdown_plus) kèm nút sao chép (Clipboard.setData) và đóng qua 
 av.back().
     - lib/features/home/presentation/widgets/home_chat_bubble.dart, home_chat_composer.dart, home_chat_tab.dart, home_page.dart, home_binding.dart: thêm pill chuyển chế độ Tự động / Chuyên sâu / Trò chuyện (HomeChatComposer.modeKey), thẻ xem trước 3 dòng + nút Xem chi tiết (HomeChatBubble.openDetailKey) mở HomeReplyDetailSheet qua 
 av.bottomSheet.
     - lib/features/home/presentation/controller/home_controller.dart: thêm 
 eplyMode, cycleReplyMode(), mở rộng HomeChatMessage (detail, domainId, expert), hiển thị phụ đề Để mình xem kỹ nhé… một lần khi vào lượt expert, chỉ gửi say tới TTS và board (_showOnBoard không bao giờ nhận detail), ghép say\ndetail (cắt theo maxLineChars = 2000) trong _turnContext().history, gửi knowledge slots khi đang kết nối thiết bị.
 - **Validation (Windows, Flutter 3.32.8 via FVM):**
-  - vm flutter pub get: **PASS**.
-  - vm dart format (chỉ trên các file KX-2): **PASS**.
-  - vm flutter analyze: **PASS** (No issues found!).
-  - vm flutter test: **318/318 PASS** (bao gồm golden test 	urn_context_v2.json, SSE/WS expert stream tests, controller board/history tests, và widget test cho mode chip + HomeReplyDetailSheet).
+  - 
+vm flutter pub get: **PASS**.
+  - 
+vm dart format (chỉ trên các file KX-2): **PASS**.
+  - 
+vm flutter analyze: **PASS** (No issues found!).
+  - 
+vm flutter test: **318/318 PASS** (bao gồm golden test 	urn_context_v2.json, SSE/WS expert stream tests, controller board/history tests, và widget test cho mode chip + HomeReplyDetailSheet).
 - **Not run:** Chưa chạy với AI provider thật, chưa chạy trên điện thoại thật và board vật lý.
 - **Next:** KX-3 (Domain Packs + Working Brief + nâng cấp prompt theo lĩnh vực).
 
