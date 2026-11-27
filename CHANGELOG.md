@@ -2,6 +2,14 @@
 
 Last updated: **2026-11-27** (Asia/Ho_Chi_Minh).
 
+## 2026-11-27 — Đợt R10 Clean Code: Giải phẫu `xuna_xtp/` `mvp_devops_catalog.dart` & `security_redaction.dart` (`desktop/` `e63ebcb`; đã commit cục bộ nhánh `dev`, chưa push)
+
+- **Tách cấu trúc pure-Dart bảo toàn 100% API, schema & hành vi (`0` sửa test, `pubspec.lock` `0` diff):**
+  - `mvp_devops_catalog.dart`: **`1,542 LOC -> 59 LOC`** (`-96.2%`, xóa **1/1** mục baseline) sang 5 catalog con dưới `lib/src/schemas/`.
+  - `security_redaction.dart`: **`1,303 LOC -> 8 LOC`** (`-99.4%`, xóa **7/7** mục baseline gồm cả 6 hàm `CC > 12`, nổi bật `hasForbiddenHarnessInlineEvalArg` `43 -> <= 12`) sang 4 module dưới `lib/src/policy/redaction/`.
+- **Hạ trần Ratchet Baseline (`desktop/packages/xuna_xtp/test/code_budget_baseline.json`):** xóa sạch **8/8** mục (`xuna_xtp` hạ còn `9` files / `1` class / `5` funcs / `25` `CC>12` / **`0` layers**; toàn dự án còn `117` files / `69` classes / `186` funcs / `335` `CC>12` / **`0` layers**).
+- **Kiểm chứng (Windows):** `xuna_xtp` `dart analyze --fatal-infos` `0` / **`295/295` PASS**; `desktop` `flutter analyze --no-pub` `0` / **`425/425` PASS**; `backend` `test_prompt_catalog_drift.py` PASS; `scripts/check_code_health.py --check` **PASS**.
+
 ## 2026-11-27 — Đợt R9 Clean Code: Giải phẫu `desktop/` `fs_undo_journal.dart` & `xuna_host_channel.dart` (`desktop/` `fc48cf4`; đã commit cục bộ nhánh `dev`, chưa push)
 
 - **Tách cấu trúc bảo toàn 100% API, hành vi & biên tầng (`0` sửa test, `pubspec.lock` `0` diff):**
