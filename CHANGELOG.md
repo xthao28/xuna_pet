@@ -2,6 +2,14 @@
 
 Last updated: **2026-11-27** (Asia/Ho_Chi_Minh).
 
+## 2026-11-27 — Đợt R9 Clean Code: Giải phẫu `desktop/` `fs_undo_journal.dart` & `xuna_host_channel.dart` (`desktop/` `fc48cf4`; đã commit cục bộ nhánh `dev`, chưa push)
+
+- **Tách cấu trúc bảo toàn 100% API, hành vi & biên tầng (`0` sửa test, `pubspec.lock` `0` diff):**
+  - `fs_undo_journal.dart`: **`1,529 LOC -> 263 LOC`** (`-82.8%`, xóa sạch **4/4** mục khỏi baseline gồm CC `19`/`17` của `fromJson`) sang 7 module dưới `lib/features/exec/undo/`.
+  - `xuna_host_channel.dart`: **`1,499 LOC -> 147 LOC`** (`-90.2%`, xóa sạch **6/6** mục khỏi baseline gồm Linux fallback `230 LOC / CC 33` và `100 LOC / CC 30`) sang 6 module dưới `lib/core/channel/`.
+- **Hạ trần Ratchet Baseline (`desktop/test/code_budget_baseline.json`):** xóa sạch **10/10** mục (`desktop` hạ còn `31` files / `23` classes / `41` funcs / `52` `CC>12` / **`0` layers**; toàn dự án còn `119` files / `69` classes / `186` funcs / `341` `CC>12` / **`0` layers**).
+- **Kiểm chứng (Windows):** `fvm flutter analyze --no-pub` **0 lỗi**, `code_budget_cli.dart --shrink` PASS, `scripts/check_code_health.py --check` PASS, full `fvm flutter test --no-pub --concurrency=4` **`425/425` PASS** (`34s`). Chưa chạy macOS Swift / live desktop.
+
 ## 2026-11-27 — Đợt R8 Clean Code: Giải phẫu `mobile/` `home_controller.dart` & `android_host_local_data_source.dart` (`mobile/` `7499635`; đã commit cục bộ nhánh `dev`, chưa push)
 
 - **Tách cấu trúc bảo toàn 100% API production, hành vi & Clean Architecture (`pubspec.lock` `0` diff, `0` vi phạm biên tầng):**
