@@ -2,7 +2,16 @@
 
 Last updated: **2026-11-27** (Asia/Ho_Chi_Minh).
 
-## 2026-11-27 — Đợt R3-A Clean Code: Xóa 7/7 lỗi biên tầng & Giải phẫu `HomeActionsService` + `HomeController` (`mobile/`, `docs/`; chưa commit/push)
+## 2026-11-27 — Đợt R2 Clean Code: Giải phẫu God Class `ComputerUseSessionManager` (`desktop/` `2b2e367`, `docs/`; đã commit cục bộ nhánh `dev`, chưa push)
+
+- **Tách cấu trúc bảo toàn hành vi (`desktop/lib/features/computer_use/`):** rút gọn `computer_use_session_manager.dart` từ **`5,005 LOC -> 339 LOC`** (`-93.2%`, re-export nguyên vẹn mọi kiểu public, `0` sửa ở cả 15 tệp importer/test hiện hữu, `pubspec.lock` `0` diff) thành 24 tệp cộng tác chuẩn `<= 450/350/75/12`:
+  - 5 tệp nền & tool (`cu_observations`, `cu_hybrid_normalizer`, `cu_provider`, `cu_session_models`, `cu_tool_handlers`).
+  - 6 tệp provider dưới `providers/` (`cua_driver_provider`, `agent_desktop_provider`, `fallback_uia_ax_provider`, `native_host_channel_helpers`, `native_host_channel_actions`, `native_host_channel_provider`).
+  - 13 tệp quản trị phiên dưới `session/` (`cu_app_scope_resolver`, `cu_session_lifecycle`, `cu_foreground_prober`, `cu_observation_service`, `cu_snapshot_registry`, `cu_snapshot_reconciler`, `cu_target_resolver`, `cu_actionability_checker`, `cu_preflight_window_cache`, `cu_post_action_waiter`, `cu_input_target_classifier`, `cu_input_dispatcher`, `cu_input_action_executor`).
+- **Hạ trần Ratchet Baseline (`desktop/test/code_budget_baseline.json`):** xóa sạch **10/10** mục vi phạm của `computer_use_session_manager.dart` (`desktop` hạ xuống `44` files / `34` classes / `58` funcs / `70` `CC>12` / `0` layers; toàn dự án còn `145` files / `92` classes / `271` funcs / `430` `CC>12` / `0` layers).
+- **Kiểm chứng (Windows):** `fvm flutter analyze --no-pub` **0 lỗi**, `fvm dart run test/code_budget_cli.dart --shrink` **PASS**, full `fvm flutter test --no-pub` **`444/444` PASS**, `scripts/check_code_health.py --check` **PASS**. Chưa chạy macOS Swift tests / desktop app live.
+
+## 2026-11-27 — Đợt R3-A Clean Code: Xóa 7/7 lỗi biên tầng & Giải phẫu `HomeActionsService` + `HomeController` (`mobile/` `0fdce7d`, `xuna_pet` `53731d0`; đã commit cục bộ nhánh `dev`, chưa push)
 
 - **Khép sạch 7/7 rò rỉ biên tầng Clean Architecture (`Layers: 7 -> 0` toàn bộ 5 repo):** bổ sung hợp đồng thuần Dart ở `domain/` (`LocalKeyValueStore`, `ApprovalProofMessages`, `WolSender`, `VoiceWebSocketEvent`, `VoiceSessionGateway`), gỡ sạch 7 import `data/` trong `HomeController`, `HomeVoiceService`, `HomeActionsService`, và tách `PetProofSigner` + `home_binding_services.dart` khỏi `HomeBinding`.
 - **Giải phẫu 2 God class lớn nhất `mobile/` (bảo toàn 100% API & hành vi, `pubspec.lock` `0` diff):**
