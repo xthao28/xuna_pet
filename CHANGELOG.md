@@ -2,7 +2,15 @@
 
 Last updated: **2026-11-27** (Asia/Ho_Chi_Minh).
 
-## 2026-11-27 — Đợt R4 Clean Code: Giải phẫu `xuna_xtp` `frames.dart` & `tool_arg_validators.dart` (`desktop/` `443bcb9`, `docs/`; đã commit cục bộ nhánh `dev`, chưa push)
+## 2026-11-27 — Đợt R5 Clean Code: Giải phẫu `backend/` `cross_host_pipelines.py` & `watch_coordinator.py` (`backend/` `d6d2aa9`, `docs/`; đã commit cục bộ nhánh `dev`, chưa push)
+
+- **Tách cấu trúc bảo toàn 100% API, hành vi & sạch Rule H5 (`backend/src/xuna_backend/modules/actions/application/`, `workflows.py` `0` diff, `0` migration):**
+  - `cross_host_pipelines.py`: **`2,982 LOC -> 222 LOC`** (`-92.6%`) sang 13 module `pipeline_*.py` chuẩn `<= 450/350/75/12`.
+  - `watch_coordinator.py`: **`2,143 LOC -> 431 LOC`** (`-79.9%`) sang 8 module `watch_*.py` chuẩn `<= 450/350/75/12`.
+- **Hạ trần Ratchet Baseline (`backend/tests/code_budget_baseline.json`):** xóa sạch **34/34** mục của 2 tệp (`backend` hạ còn `33` files / `9` classes / `95` funcs / `162` `CC>12` / `0` layers; toàn dự án còn `139` files / `88` classes / `236` funcs / `395` `CC>12` / **`0` layers**).
+- **Kiểm chứng (Windows, PostgreSQL `xuna_test`):** `ruff check` `0`, `mypy src` `0/302`, `check_code_budget.py --shrink-baseline` PASS, `scripts/check_code_health.py --check` PASS, full PostgreSQL `pytest` **`1,634 passed, 0 failed, 0 skipped`** (`581.53s`).
+
+## 2026-11-27 — Đợt R4 Clean Code: Giải phẫu `xuna_xtp` `frames.dart` & `tool_arg_validators.dart` (`desktop/` `443bcb9`, `xuna_pet` `5366cd9`; đã commit cục bộ nhánh `dev`, chưa push)
 
 - **Tách cấu trúc pure-Dart bảo toàn 100% API, `sealed class` & hành vi (`desktop/packages/xuna_xtp/lib/src/`, `pubspec.lock` `0` diff):**
   - `frames.dart`: **`3,243 LOC -> 8 LOC`** (`-99.8%`, xóa sạch **22/22** mục khỏi baseline) sang 13 module pure-Dart dưới `lib/src/frames/` (`0` `part`/`part of`).
