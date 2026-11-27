@@ -2,7 +2,15 @@
 
 Last updated: **2026-11-27** (Asia/Ho_Chi_Minh).
 
-## 2026-11-27 — Đợt R3-B Clean Code: Giải phẫu 2 God UI Widget `HomeSymbioticLifeCard` & `HomeKnowledgeManageSheet` (`mobile/` `fdef398`, `docs/`; đã commit cục bộ nhánh `dev`, chưa push)
+## 2026-11-27 — Đợt R4 Clean Code: Giải phẫu `xuna_xtp` `frames.dart` & `tool_arg_validators.dart` (`desktop/` `443bcb9`, `docs/`; đã commit cục bộ nhánh `dev`, chưa push)
+
+- **Tách cấu trúc pure-Dart bảo toàn 100% API, `sealed class` & hành vi (`desktop/packages/xuna_xtp/lib/src/`, `pubspec.lock` `0` diff):**
+  - `frames.dart`: **`3,243 LOC -> 8 LOC`** (`-99.8%`, xóa sạch **22/22** mục khỏi baseline) sang 13 module pure-Dart dưới `lib/src/frames/` (`0` `part`/`part of`).
+  - `tool_arg_validators.dart`: **`2,986 LOC -> 92 LOC`** (`-96.9%`, xóa sạch **2/2** mục khỏi baseline gồm `_isValidEmailAddress` CC `20 -> <= 8`) sang 8 module pure-Dart theo miền công cụ dưới `lib/src/policy/validators/`.
+- **Hạ trần Ratchet Baseline (`desktop/packages/xuna_xtp/test/code_budget_baseline.json`):** xóa sạch **24/24** mục (`xuna_xtp` hạ còn `13` files / `1` class / `6` funcs / `33` `CC>12` / `0` layers; toàn dự án còn `141` files / `90` classes / `250` funcs / `411` `CC>12` / **`0` layers**).
+- **Kiểm chứng (Windows):** `xuna_xtp` `dart analyze --fatal-infos` `0` / `code_budget_cli --shrink` PASS / **`295/295` PASS**; `desktop` `flutter analyze --no-pub` `0` / `code_budget_cli` PASS / **`444/444` PASS**; `scripts/check_code_health.py --check` **PASS**. Chưa chạy macOS Swift tests.
+
+## 2026-11-27 — Đợt R3-B Clean Code: Giải phẫu 2 God UI Widget `HomeSymbioticLifeCard` & `HomeKnowledgeManageSheet` (`mobile/` `fdef398`, `xuna_pet` `2051bed`; đã commit cục bộ nhánh `dev`, chưa push)
 
 - **Tách cấu trúc bảo toàn 100% API, `Key` & hành vi (`mobile/lib/features/home/presentation/widgets/`, `pubspec.lock` `0` diff):**
   - `HomeSymbioticLifeCard`: **`2,032 LOC -> 213 LOC`** (`-89.5%`, xóa sạch **16/16** mục vi phạm khỏi baseline) sang 15 widget/dialog chuẩn UI `<= 250 LOC` dưới `widgets/symbiotic/` (đồng thời gộp shell bottom-sheet và `dispose` chuẩn `TextEditingController`).
