@@ -2,7 +2,15 @@
 
 Last updated: **2026-11-27** (Asia/Ho_Chi_Minh).
 
-## 2026-11-27 — Đợt R1 Clean Code: Giải phẫu God Class `Orchestrator` (`backend/`, `docs/`; chưa commit/push)
+## 2026-11-27 — Đợt R3-A Clean Code: Xóa 7/7 lỗi biên tầng & Giải phẫu `HomeActionsService` + `HomeController` (`mobile/`, `docs/`; chưa commit/push)
+
+- **Khép sạch 7/7 rò rỉ biên tầng Clean Architecture (`Layers: 7 -> 0` toàn bộ 5 repo):** bổ sung hợp đồng thuần Dart ở `domain/` (`LocalKeyValueStore`, `ApprovalProofMessages`, `WolSender`, `VoiceWebSocketEvent`, `VoiceSessionGateway`), gỡ sạch 7 import `data/` trong `HomeController`, `HomeVoiceService`, `HomeActionsService`, và tách `PetProofSigner` + `home_binding_services.dart` khỏi `HomeBinding`.
+- **Giải phẫu 2 God class lớn nhất `mobile/` (bảo toàn 100% API & hành vi, `pubspec.lock` `0` diff):**
+  - `HomeActionsService`: **`3,072 LOC -> 745 LOC`** (`-75.7%`, xóa 6/6 mục hàm/CC) sang 15 collaborator chuẩn `<= 450/350/75/12` dưới `service/actions/`.
+  - `HomeController`: **`3,780 LOC -> 1,627 LOC`** (`-57.0%`, xóa 7/7 mục `CC>12` và 4/5 mục hàm dài) sang 12 collaborator chuẩn `<= 450/350/75/12` dưới `controller/` (gộp `HomeIntentRouter` chung giữa chat & voice WS, bảo toàn thứ tự đồng bộ microtask).
+- **Kiểm chứng (Windows):** `fvm flutter analyze --no-pub` **0 lỗi**, `fvm dart run test/code_budget_cli.dart --shrink` hạ `mobile` xuống `43` files / `35` classes / `72` funcs / `50` `CC>12` / **`0` layers**, full `fvm flutter test --no-pub --concurrency=4` **`758/758` PASS**, `scripts/check_code_health.py --check` **PASS**.
+
+## 2026-11-27 — Đợt R1 Clean Code: Giải phẫu God Class `Orchestrator` (`backend/` `813e942`, `xuna_pet` `27a09bc`; đã commit cục bộ nhánh `dev`, chưa push)
 
 - **Tách cấu trúc bảo toàn hành vi (`backend/src/xuna_backend/modules/actions/application/`):** rút gọn `orchestrator.py` từ **`3,136 LOC -> 449 LOC`** (`-85.7%`, `Orchestrator` từ `2,774 LOC` xuống `< 350 LOC`, xóa bỏ hàm `_handle_host_call` `1,325 LOC`) bằng cách tách 12 collaborator đạt 100% chuẩn mới (`action_context`, `cu_session_helpers`, `cu_session_lifecycle`, `cu_session_updater`, `host_tool_risk`, `autonomous_job_handler`, `host_call_guards`, `host_call_approval_gate`, `host_call_dispatch`, `host_call_pipeline`, `meta_tool_handler`, `orchestrator_wiring`); giữ nguyên 100% public/private API tương thích ngược, `workflows.py` `0` diff.
 - **Hạ trần Ratchet Baseline (`backend/tests/code_budget_baseline.json`):** xóa sạch **14 mục** của `orchestrator.py` (`Files 36->35`, `Classes 12->11`, `Funcs 114->109`, `CC>12 185->178`, `0` mục `orchestrator.py` còn lại).
