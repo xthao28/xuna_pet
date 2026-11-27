@@ -2,6 +2,14 @@
 
 Last updated: **2026-11-27** (Asia/Ho_Chi_Minh).
 
+## 2026-11-27 — Đợt R11 Clean Code: Giải phẫu `backend/` `hosts/application/use_cases.py` & `actions/application/mesh_router.py` (`backend/` `c6f8f87`; đã commit cục bộ nhánh `dev`, chưa push)
+
+- **Tách cấu trúc bảo toàn 100% API, hành vi & sạch Rule H5 (`0` sửa test, `0` migration):**
+  - `hosts/application/use_cases.py`: **`1,348 LOC -> 91 LOC`** (`-93.2%`, xóa **10/10** mục baseline) sang 6 module `host_*.py` chuẩn `<= 450/350/75/12`.
+  - `actions/application/mesh_router.py`: **`1,291 LOC -> 57 LOC`** (`-95.6%`, xóa **8/8** mục baseline gồm `MeshPreRouter.route` `CC 69` và `resolve_host_target_for_call` `CC 85`) sang 7 module `mesh_*.py` chuẩn `<= 450/350/75/12`.
+- **Hạ trần Ratchet Baseline (`backend/tests/code_budget_baseline.json`):** xóa sạch **18/18** mục (`backend` hạ còn `29` files / `5` classes / `61` funcs / `125` `CC>12` / **`0` layers**; toàn dự án còn `115` files / `68` classes / `180` funcs / `326` `CC>12` / **`0` layers**).
+- **Kiểm chứng (Windows, PostgreSQL `xuna_test`):** `ruff check` `0`, `mypy src` `0/328`, `check_code_budget.py --shrink-baseline` PASS, `scripts/check_code_health.py --check` PASS, full PostgreSQL `pytest` **`1,620 passed, 0 failed, 0 skipped (584.53s)`**.
+
 ## 2026-11-27 — Đợt R10 Clean Code: Giải phẫu `xuna_xtp/` `mvp_devops_catalog.dart` & `security_redaction.dart` (`desktop/` `e63ebcb`; đã commit cục bộ nhánh `dev`, chưa push)
 
 - **Tách cấu trúc pure-Dart bảo toàn 100% API, schema & hành vi (`0` sửa test, `pubspec.lock` `0` diff):**
