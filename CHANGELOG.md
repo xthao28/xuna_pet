@@ -2,6 +2,14 @@
 
 Last updated: **2026-11-27** (Asia/Ho_Chi_Minh).
 
+## 2026-11-27 — Đợt R8 Clean Code: Giải phẫu `mobile/` `home_controller.dart` & `android_host_local_data_source.dart` (`mobile/` `7499635`; đã commit cục bộ nhánh `dev`, chưa push)
+
+- **Tách cấu trúc bảo toàn 100% API production, hành vi & Clean Architecture (`pubspec.lock` `0` diff, `0` vi phạm biên tầng):**
+  - `home_controller.dart`: **`1,517 LOC -> 44 LOC`** (`-97.1%`, xóa sạch **2/2** mục khỏi baseline) sang 6 module base/mixin (`home_controller_base`, `home_controller_state_mixin`, `home_controller_device_mixin`, `home_controller_actions_mixin`, `home_controller_cloud_knowledge_mixin`, `home_controller_lifecycle_mixin`); di chuyển legacy 125-tham-số test-only `factory HomeController(...)` sang `test/helpers/home_controller_test_factory.dart` (`createHomeControllerForTest`, cập nhật 2 lời gọi test).
+  - `android_host_local_data_source.dart`: **`1,437 LOC -> 121 LOC`** (`-91.6%`, xóa sạch **3/3** mục khỏi baseline) giữ nguyên interface + re-export, tách sang 5 module impl/fake/mixin (`android_host_ui_channel`, `android_host_local_data_source_impl`, `fake_android_host_ui_engine`, `fake_android_host_notifications`, `fake_android_host_local_data_source`).
+- **Hạ trần Ratchet Baseline (`mobile/test/code_budget_baseline.json`):** xóa sạch **5/5** mục (`mobile` hạ còn `39` files / `29` classes / `56` funcs / `47` `CC>12` / **`0` layers**; toàn dự án còn `121` files / `71` classes / `188` funcs / `345` `CC>12` / **`0` layers**).
+- **Kiểm chứng (Windows):** `fvm flutter analyze --no-pub` **0 lỗi**, `code_budget_cli.dart --shrink` PASS, `scripts/check_code_health.py --check` PASS, full `fvm flutter test --no-pub --concurrency=4` **`752/752` PASS** (`40s`). Chưa test live trên điện thoại Android/iOS thật.
+
 ## 2026-11-27 — Đợt R7 Clean Code: Giải phẫu `backend/` `workflows.py` & `job_runner.py` (`backend/` `05f86ba`; đã commit cục bộ nhánh `dev`, chưa push)
 
 - **Tách cấu trúc bảo toàn 100% API, hành vi, prompt-drift & sạch Rule H5 (`backend/src/xuna_backend/modules/actions/application/`, `0` migration, `0` sửa test):**
