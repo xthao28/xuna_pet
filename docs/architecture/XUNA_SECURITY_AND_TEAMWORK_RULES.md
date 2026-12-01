@@ -1,6 +1,6 @@
-# XUNA Security, Privacy & Teamwork Execution Rules (`S1–S7`, `T1–T6`)
+# XUNA Security, Privacy & Teamwork Execution Rules (`S1–S12`, `T1–T6`)
 
-Status: **Approved by the owner on 2026-11-27 (`D9`).** Applies to every coding agent (Claude Code, Codex, Cursor, Copilot, Antigravity, Gemini, …) and every engineer across `xuna_pet`, `backend/`, `desktop/` (`packages/xuna_xtp`), `mobile/`, and `firmware/`.
+Status: **`S1–S7` & `T1–T6` Approved by the owner on 2026-11-27 (`D9`); `S8–S12` Approved by the owner on 2026-12-01 (`W6-D1..W6-D13`).** Applies to every coding agent (Claude Code, Codex, Cursor, Copilot, Antigravity, Gemini, …) and every engineer across `xuna_pet`, `backend/`, `desktop/` (`packages/xuna_xtp`), `mobile/`, and `firmware/`.
 
 Companion mandatory rules (MUST be read alongside this file before coding):
 - [Root AGENTS.md](../../AGENTS.md)
@@ -72,6 +72,32 @@ When Desktop exposes a local approval gate for external AI coding agents (Claude
 - **Fail-closed default-deny:** If E-Stop is active, board/phone approval times out (`<= 60 s`), connection drops, or payload is malformed → return explicit `deny`. Never silently `allow`.
 - **Policy supremacy & zero shell eval:** Evaluate the proposed command/path independently through `ExecCommandClassifier` and `FsPathGuard`. Hard-Deny items fail immediately without prompting. Never execute or interpolate hook strings in a shell.
 
+### S8. Zero-Knowledge E2EE Artifact Relay & Bidirectional `DraftWorkspace` Guard (Wave 6)
+
+- **End-to-end ciphertext relay:** When E2EE (`ecdh_p256_aes256gcm_v1`) is active for `PC <-> Phone` artifact transfer, the backend MUST ONLY verify the ticket signature, `ciphertext_sha256`, and `TTL <= 15m`; it MUST NEVER hold decryption keys or observe plaintext file bytes.
+- **Reverse direction (`Phone -> PC`, `fs.import_artifact`):** MUST run `FsPathGuard` + Hard-Deny refusal before decrypting or writing any byte, and MUST stage imported files exclusively into a PC `DraftWorkspace` awaiting explicit `R2` approval (never overwriting live workspace/OS files directly).
+
+### S9. Direct USB Hardware Co-Sign Anti-Blind-Signing & Fail-Closed `R2` Lease (Wave 6)
+
+- **Physical human presence required:** Direct `Desktop <-> ESP32-S3` USB-Serial co-signing (`XUNA_USB_SIGN_V1`) MUST use a framed CRC-16 protocol with a single-use 32-byte nonce and MUST display the 6-digit anti-blind-signing code + risk class on the LCD before `GPIO0` signs with P-256 (`GPIO14` denies and triggers E-Stop). Silent auto-signing is strictly forbidden.
+- **Workspace-scoped `R2`-only session leases:** Temporary approval leases MUST be scoped to one specific workspace directory, capped at `<= 15 minutes`, restricted strictly to `R2` commands/writes (NEVER `R3` or Hard-Deny), and revoked immediately when E-Stop fires.
+
+### S10. Dual-Track Loopback Transparency & Bounded Scanned-PDF Vision Cap (Wave 6)
+
+- **Visible desktop loopback capture:** System-audio + microphone loopback recording on Desktop MUST show an unambiguous, non-dismissible Always-On-Top recording indicator (and optional RAM-only `REC` indicator on a connected ESP32-S3) plus a pre-capture consent reminder, and MUST purge every audio chunk immediately after ack, cancel, or app exit (`S4`).
+- **Bounded RAM-only scanned-PDF vision:** Opt-in vision fallback for image-only PDFs (`allowScannedPdfVision`) MUST enforce `U3M` + `visionAvailable == true`, hard-cap rasterization at `<= 8` pages / `<= 150 DPI` / `<= 10s` in RAM with mandatory `finally:` buffer wipe, and honestly report how many pages were processed vs skipped (`H1`/`H6`).
+
+### S11. Human-Priority GUI Takeover, Bounded Speculative Batching & Browser HITL (Wave 6 `W6-6`)
+
+- **Human-Priority Takeover (`< 100 ms`):** Every foreground Desktop pointer/keyboard action MUST display a visible control HUD and MUST immediately abort and yield control when the human presses `Esc`, moves the physical mouse beyond a small deadzone, or triggers Hardware E-Stop (`GPIO14`).
+- **Bounded speculative batching (`cu.act_batch`):** Batches are strictly capped at `<= 5` `R1`/`R2` steps bound to one verified `snapshotId`, MUST NEVER include `R3` steps, and MUST abort immediately on unexpected foreground window change, focus drift, or Hard-Deny surface (`H1`).
+- **Honest HITL browser hand-off:** When browser automation hits login, 2FA, payment confirmation, or CAPTCHA/anti-bot gates, it MUST park at `needs_human_handoff` and wait for the owner in the visible browser window — NEVER attempt to bypass CAPTCHAs or anti-bot checks.
+
+### S12. Local-Only Smart-Home Credentials & Android `FLAG_SECURE` Respect (Wave 6 `W6-6`)
+
+- **Local-only Home Assistant / TV bridge secrets:** Local bridge URLs and bearer tokens live strictly in local Desktop storage (owner-only `0600` / Windows ACL, never readable/writable via remote `xuna/set_policy`, never logged or included in LLM prompts), restricted to owner-allowlisted entity domains, with mandatory `R3` confirmation for locks, alarms, or physical-security entities.
+- **Android `dev` hybrid capture privacy:** `AccessibilityService.takeScreenshot()` images for `ui.observe_hybrid` MUST remain strictly RAM-only (zero disk persistence `S3`), respect Android `FLAG_SECURE` protections, and fail closed on lock-screen or protected surfaces (`H1`).
+
 ---
 
 ## Part 2 — Mandatory Teamwork & Multi-Agent Protocol (`T1–T6`)
@@ -84,7 +110,7 @@ Every coordinator and worker agent MUST read — in this exact order — BEFORE 
 1. Root [AGENTS.md](../../AGENTS.md)
 2. [XUNA_HONEST_CODE_RULES.md](XUNA_HONEST_CODE_RULES.md) (`H1–H10`)
 3. [XUNA_CODE_STANDARDS.md](XUNA_CODE_STANDARDS.md) (LOC/CC budgets + layer boundaries + ratchet)
-4. This file (`XUNA_SECURITY_AND_TEAMWORK_RULES.md`, `S1–S7`, `T1–T6`)
+4. This file (`XUNA_SECURITY_AND_TEAMWORK_RULES.md`, `S1–S12`, `T1–T6`)
 5. Target repository `AGENTS.md` (`backend/`, `desktop/`, `mobile/`, or `firmware/`)
 6. The active Phase section & ADR of the roadmap plan.
 
@@ -108,19 +134,30 @@ NEVER fan out parallel workers across repositories while shared contracts are st
 - Never place app/product names or literal OS paths (`C:\...`, `/Users/...`, `/home/...`) even inside docstrings of generic backend layers (`TestRuleH5GenericLayerCompliance`).
 - Every new feature MUST include **negative / fail-closed tests** (`H7`: missing consent, offline host, Hard-Deny path, SSRF blocked IP, expired/replayed approval, invalid payload).
 
-### T5. Bounded Challenger Loops & Sequential Verification Gate
+### T5. Bounded Challenger Loops & 2-Tier Sequential Verification Gate (Owner-Approved 2026-12-01)
 
 - Challenger/reviewers MUST separate **P0 real contract/security/correctness bugs** from **P2 synthetic edge-case polish** and cap remediation loops at **≤ 2–3 rounds** per module (root `AGENTS.md §10`).
-- Run heavy final test suites **sequentially** (never in parallel across repos) to avoid CPU contention flakes:
-  1. `backend`: `ruff format --check`, `ruff check`, `mypy src`, `alembic upgrade head`, PostgreSQL `pytest` (including `test_architecture.py`, `test_code_budget.py`, `test_prompt_catalog_drift.py`).
-  2. `xuna_xtp`: `fvm dart format --output=none --set-exit-if-changed .`, `fvm dart analyze --fatal-infos`, `fvm dart test`.
-  3. `desktop`: `fvm flutter analyze --no-pub`, `fvm flutter test --no-pub`.
-  4. `mobile`: `fvm flutter analyze --no-pub`, `fvm flutter test --no-pub`, confirm `pubspec.lock` diff matches approved deps only.
-  5. `firmware` (if touched): `check_core_purity.py`, `check_code_budget.py`, `pio test -e native`, `pio run -e xuna_t_display_s3`, `pio run -e xuna_ams`.
-  6. Cross-repo: `python scripts/check_code_health.py --check`.
+- **Never run heavy test suites concurrently across repos** (especially Flutter/Dart toolchains) to avoid CPU contention and pub-cache lock flakes.
+- For multi-phase waves (such as Wave 6 `W6-1..W6-6`), verification follows a **2-tier cadence** (never weakening assertions `H7`, and always reporting honestly `H8`):
+  - **Tier 1 — `Phase Gate` (end of each intermediate Phase, e.g., `W6-1`, `W6-2`, `W6-3`, `W6-4`):**
+    1. **Skip repos with `0` diff** (unless XTP contract/fixtures changed).
+    2. **Always run fast static/invariant guards** on every touched repo:
+       - Cross-repo: `python scripts/check_code_health.py --check`.
+       - `backend`: `ruff format --check` (touched files), `ruff check src tests migrations scripts`, `mypy src` (+ new E2E tests), `alembic upgrade head` & `downgrade` round-trip (if migration added), `pytest tests/test_architecture.py tests/test_code_budget.py tests/modules/actions/test_prompt_catalog_drift.py`, plus **all unit + PostgreSQL/E2E tests for the touched modules and the Phase's new tests** (including negative fail-closed `H7` cases).
+       - `xuna_xtp` (if touched): `fvm dart format --output=none --set-exit-if-changed .`, `fvm dart analyze --fatal-infos`, `code_budget_cli.dart --check`, `fvm dart test`, plus byte-identical SHA-256 parity with `backend/tests/fixtures/xtp/`.
+       - `desktop` / `mobile` (if touched): `fvm dart format --output=none --set-exit-if-changed` (touched files), `fvm flutter analyze --no-pub`, `code_budget_cli.dart --check`, `architecture_and_budget_test.dart`, `locales_sync_test.dart` (if locales changed), plus **all tests covering the touched features and new Phase tests**.
+       - `firmware` (if touched): `check_core_purity.py`, `check_code_budget.py`, `pio test -e native`, `pio run -e xuna_t_display_s3` (and `pio run -e xuna_ams` if shared code changed).
+    3. State explicitly in the Phase report (`H8`): *"Tier 1 `Phase Gate` PASS; full cross-repo regression deferred to the next `Wave Full Gate` checkpoint."*
+  - **Tier 2 — `Wave Full Gate` (mandatory at designated wave checkpoints — for Wave 6: mid-wave after `W6-6`, and final wave seal after `W6-5` — and before any release/push):**
+    1. `backend`: `ruff check`, `mypy src`, `alembic upgrade head`, **full PostgreSQL `pytest`** (`0 failed`).
+    2. `xuna_xtp`: `fvm dart analyze --fatal-infos`, `code_budget_cli.dart --check`, **full `fvm dart test`**, `6+` XTP fixtures SHA-256 `0` diff.
+    3. `desktop`: `fvm flutter analyze --no-pub`, `code_budget_cli.dart --check`, **full `fvm flutter test --no-pub`**, `unittest discover -s tool/tests`.
+    4. `mobile`: `fvm flutter analyze --no-pub`, `code_budget_cli.dart --check`, **full `fvm flutter test --no-pub`**, confirm `pubspec.lock` diff matches approved deps only.
+    5. `firmware` (if touched in wave): `check_core_purity.py`, `check_code_budget.py`, `pio test -e native`, `pio run -e xuna_t_display_s3`, `pio run -e xuna_ams`.
+    6. Cross-repo: `python scripts/check_code_health.py --check`.
 
 ### T6. Submodule Commit & Honest Reporting Discipline (`H8`, `H9`)
 
-- Never commit or push unless the owner explicitly asks.
-- When committing, commit inside each modified child submodule first, then update the root `xuna_pet` submodule pointer + handoff docs (`PROCESS.md`, `PLAN.md`, `CHANGELOG.md`).
-- Report in Vietnamese with exact commands run, real pass/fail counts, and an explicit **"Chưa kiểm chứng (`H8`)"** section (e.g., real iPhone/Android push delivery, real ESP32 board flash, macOS `RunnerTests`, live LLM call).
+- **Standing owner authorization (2026-12-01) — Local auto-commit after each verified Phase:** Once a roadmap Phase passes its designated `T5` verification gate (and Victory Audit for `/teamwork`), **automatically create clean local git commits** without asking again — first verify zero secrets are staged (`.env.local`, `google-services.json`, `GoogleService-Info.plist`, keys/certs remain gitignored), then commit inside each modified child submodule (`firmware/`, `desktop/`, `backend/`, `mobile/`), then update `PROCESS.md` with the new submodule hashes and commit the root `xuna_pet` submodule pointers + handoff docs.
+- **Never `git push`** unless the owner explicitly asks (and for ad-hoc non-Phase changes outside a verified Phase gate, still ask before committing per `H9`).
+- Report in Vietnamese with exact commit hashes, commands run, real pass/fail counts, and an explicit **"Chưa kiểm chứng (`H8`)"** section (e.g., real iPhone/Android push delivery, real ESP32 board flash, macOS `RunnerTests`, live LLM call).
