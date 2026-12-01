@@ -86,11 +86,23 @@ Date: 2026-11-27. **Status: Approved (owner-approved 2026-11-27: D2, D4, D5, D9 
   - `image_picker: 1.2.4` (BSD-3-Clause)
   - `file_picker: 11.0.3` (MIT)
 
+### 6. Explicit Vision Capability Gating & `GET /v1/conversations/capabilities` (Amendment 2026-12-01, `H1`/`H4`/`H6`)
+
+- **Fail-closed vision configuration (`backend/src/xuna_backend/core/config.py`, `modules/cognition/infrastructure/vision_generator.py`):**
+  - `XUNA_TEXT_SUPPORTS_VISION` defaults to `false` (strict boolean parsed at startup). No provider is ever probed or matched by model-name heuristics (`H5`).
+  - Optional dedicated vision model via `XUNA_VISION_PROVIDER` (`openai_compatible` / registered `Capability.TEXT` adapter) + `XUNA_VISION_BASE_URL`, `XUNA_VISION_MODEL`, `XUNA_VISION_API_KEY`, `XUNA_VISION_API_KEY_HEADER` (default `authorization`). When `XUNA_VISION_PROVIDER` is set, image turns route to that dedicated generator; otherwise when `XUNA_TEXT_SUPPORTS_VISION=true`, image turns reuse the primary `text_generator`; otherwise `app.state.vision_text_generator` is `None`.
+- **Fail-closed pre-decode rejection & runtime guard (`multimodal_routes.py`, `vision_guard.py`):**
+  - When `body.images` is present and `app.state.vision_text_generator is None`, `POST /v1/conversations/{petId}/multimodal-turns` returns **`503 Service Unavailable`** with RFC 9457 `code: "vision_unavailable"` **before** decoding base64 image bytes or calling any provider. Document-only turns (`body.document`) remain unaffected.
+  - When a configured vision generator rejects an image payload at runtime with HTTP `400`, `VisionRejectionGuard` maps the terminal stream error to `code: "vision_unavailable"` instead of generic `provider_unavailable` (`H4`), with zero retries and zero retained bytes.
+- **Capabilities discovery (`GET /v1/conversations/capabilities`):**
+  - Authenticated endpoint (Firebase Auth `CurrentOwner`; requires no consent class) returning `{schemaVersion: 1, vision: bool, scheduleProposals: bool}`.
+  - Mobile (`HomeAttachmentService.visionAvailable`) initializes fail-closed to `false`, refreshes on sign-in / app resume / binding, disables Camera & Gallery pickers while `visionAvailable == false` (leaving Document attachment enabled), and surfaces a localized VI/EN notice (`home_attachmentVisionUnavailable`). If a `vision_unavailable` response arrives mid-session, mobile flips `visionAvailable = false` immediately.
+
 ## Honest Limitations (Rule H6 / H8)
 
 1. `python-docx==1.2.0` pulls `lxml==6.1.3` (BSD-3-Clause), which distributes prebuilt binary C-extension wheels (`cp312-win_amd64` / `manylinux` / `macosx`) rather than a pure-Python wheel; `pypdf`, `openpyxl` (`et-xmlfile`), and `defusedxml` are pure-Python wheels.
 2. `file_picker` is pinned at `11.0.3` instead of `13.4.1` because `file_picker >= 12.0.0` depends on `windows_file_picker` (`win32: ^6.3.0`), which conflicts with already-pinned `share_plus: 12.0.2` (`win32: ^5.5.3`).
-3. Stage 0 locks contracts, migration `0026`, `U3M` consent, `ImagePart`, and `D4`/`D5` dependency pins only; runtime document parsers, vision turn, EXIF stripper, and mobile attachment UI are implemented in Stage 1 (`M1`) and wired in Stage 2 (`M2`). Real iOS/Android camera, gallery picker, and physical device EXIF verification remain deferred to device validation (`H8`).
+3. Real iOS/Android camera, gallery picker, physical-device EXIF verification, and live external vision-capable LLM calls remain subject to real-device / live-provider validation (`H8`); host and PostgreSQL tests verify fail-closed `503 vision_unavailable`, runtime 400 mapping, `GET /v1/conversations/capabilities`, and mobile UI gating.
 
 ## Consequences
 
