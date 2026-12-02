@@ -1,6 +1,6 @@
-# XUNA Security, Privacy & Teamwork Execution Rules (`S1–S12`, `T1–T6`)
+# XUNA Security, Privacy & Teamwork Execution Rules (`S1–S17`, `T1–T6`)
 
-Status: **`S1–S7` & `T1–T6` Approved by the owner on 2026-11-27 (`D9`); `S8–S12` Approved by the owner on 2026-12-01 (`W6-D1..W6-D13`).** Applies to every coding agent (Claude Code, Codex, Cursor, Copilot, Antigravity, Gemini, …) and every engineer across `xuna_pet`, `backend/`, `desktop/` (`packages/xuna_xtp`), `mobile/`, and `firmware/`.
+Status: **`S1–S7` & `T1–T6` Approved by the owner on 2026-11-27 (`D9`); `S8–S12` Approved by the owner on 2026-12-01 (`W6-D1..W6-D13`); `S13–S17` Approved by the owner on 2026-12-02 (`W7-D1..W7-D10`).** Applies to every coding agent (Claude Code, Codex, Cursor, Copilot, Antigravity, Gemini, …) and every engineer across `xuna_pet`, `backend/`, `desktop/` (`packages/xuna_xtp`), `mobile/`, and `firmware/`.
 
 Companion mandatory rules (MUST be read alongside this file before coding):
 - [Root AGENTS.md](../../AGENTS.md)
@@ -98,6 +98,33 @@ When Desktop exposes a local approval gate for external AI coding agents (Claude
 - **Local-only Home Assistant / TV bridge secrets:** Local bridge URLs and bearer tokens live strictly in local Desktop storage (owner-only `0600` / Windows ACL, never readable/writable via remote `xuna/set_policy`, never logged or included in LLM prompts), restricted to owner-allowlisted entity domains, with mandatory `R3` confirmation for locks, alarms, or physical-security entities.
 - **Android `dev` hybrid capture privacy:** `AccessibilityService.takeScreenshot()` images for `ui.observe_hybrid` MUST remain strictly RAM-only (zero disk persistence `S3`), respect Android `FLAG_SECURE` protections, and fail closed on lock-screen or protected surfaces (`H1`).
 
+### S13. Zero-Trust Desktop MCP Client & Safe Declarative `SKILL.md` (Wave 7 `W7-2`)
+
+- **Local-only MCP server registry & secrets:** `mcp-servers.json` and any OAuth tokens/secrets for external MCP servers live strictly on local Desktop storage (owner-only `0600` POSIX / current-user Windows ACL; NEVER readable or writable via remote `xuna/set_policy` or `PUT /v1/hosts/{id}/policy`; backend remains blind to MCP credentials).
+- **Untrusted external tool boundary:** Every external MCP tool requires an owner-assigned server `maxRiskTier`, MUST NOT blindly trust third-party `readOnlyHint` annotations for destructive/external-send actions (Draft-first `R2`, external sends/deletes `R3`), and MUST wrap all returned payloads in `<untrusted_mcp_output>` (`S6`). Spawned `stdio` MCP subprocesses MUST receive an explicit minimal env allowlist (never inheriting host secrets).
+- **No executable `SKILL.md` (Anti-*ClawHavoc*):** User playbooks loaded from `~/XunaVault/Skills/*.md` are strictly declarative semantic guidance; XUNA MUST NEVER auto-execute embedded shell commands, install scripts, or package downloads referenced inside skill files.
+
+### S14. Local Markdown Vault (`~/XunaVault/`) Boundary & Anti-Injection (Wave 7 `W7-1b`)
+
+- **Scoped & conflict-safe 2-way sync:** Vault read/write/watch operations MUST stay strictly inside the single owner-configured vault root (`FsPathGuard` + symlink escape block + Hard-Deny secret refusal). Concurrent edits MUST create a non-destructive conflict copy rather than silently overwriting human edits.
+- **Prompt-injection isolation & `ADR-0008` authority:** Markdown notes read from the Vault into LLM prompts MUST be wrapped in `<untrusted_vault_note>` (`S6`) and MUST NEVER modify `HostPolicy`, lower risk tiers, or bypass `D6`/`R3`. ESP32-S3 remains sole authority for core `LifeState` and personality (`ADR-0008`).
+
+### S15. Omnichannel Messaging Gateways — Hardware-Only `R3` Separation (Wave 7 `W7-3`)
+
+- **OTP-bound owner channels only:** External chat gateways (Telegram, Discord, Slack) MUST bind strictly to an owner-verified external chat ID via a single-use short-lived OTP generated inside the authenticated XUNA Mobile App; unverified senders are dropped silently.
+- **Zero `R3` approvals via third-party chat:** External chat channels are capped at `R1` and `R2 DraftWorkspace` execution. Any `R3` approval callback originating from Telegram/Discord/Slack MUST be rejected fail-closed; `R3` ALWAYS requires cryptographic ECDSA P-256 signing via the XUNA Mobile App or physical `GPIO0` on ESP32-S3.
+
+### S16. Disposable No-Network Code/Data Sandbox & Private Local LLM Honesty (Wave 7 `W7-0`, `W7-4`)
+
+- **Isolated container-only code execution:** Agent-generated scripts (`sandbox.run_python`) MUST execute exclusively inside a disposable container with `--network=none`, `--read-only`, non-root user, strict CPU/RAM/PID/time caps (`<= 30 s`), read-only input mounts vetted by `FsPathGuard` + Hard-Deny, and output restricted to `DraftWorkspace`. If Docker/container runtime is unavailable, fail closed (`sandbox_unavailable`, `H1`) — NEVER fall back to executing untrusted generated code on the host OS shell.
+- **Private Local LLM fail-closed guarantee:** When the owner enables *"Private Local-Only Mode"* (Ollama / loopback OpenAI-compatible provider), XUNA MUST restrict calls to loopback (`127.0.0.1`/`::1`/`localhost`) and fail closed (`local_llm_unavailable`, `H1`) if unavailable — NEVER silently leak private turns to a cloud provider.
+
+### S17. Hands-Free Offline Wake-Word Privacy & Tiered Voice Approval (Wave 7 `W7-6b`/`W7-6c`/`W7-8`, opt-in extension of `S9`)
+
+- **Offline-only wake-word detection (zero 24/7 cloud mic streaming):** Both Desktop (`W7-6c`) and standalone ESP32-S3 (`W7-8`, Arduino `2.0.14` + `microWakeWord`) MUST run wake-word detection strictly offline/locally before transmitting any audio over the network (`S4`), displaying an unambiguous active-listening indicator on the LCD/HUD whenever the mic stream or follow-up window (`<= 12 s`) is open.
+- **Natural voice approval for `R2` & `D6`:** Natural spoken confirmation is allowed ONLY for `R2` / `D6` actions inside a bounded post-prompt window (`<= 15 s`), and MUST reject fail-closed any utterance containing negation/hesitation tokens (`no`, `don't`, `stop`, `cancel`, `wait`, `không`, `đừng`, `khoan`, `thôi`, `hủy`).
+- **Opt-in hands-free `R3` Spoken LCD Challenge + Owner Voiceprint:** Hands-free `R3` voice approval is OFF by default and requires explicit owner opt-in. When enabled, it MUST combine: (1) a single-use random 4-digit visual nonce displayed **exclusively on the ESP32-S3 LCD** (expiring `<= 30 s`, **NEVER spoken aloud via TTS** to prevent speaker-to-mic self-approval), AND (2) verified **owner Speaker Verification (Voiceprint)** matching the enrolled owner voice (embeddings only, zero raw audio retention `S4`). Physical `GPIO0` / Mobile App P-256 signing remain available as fallback, and **Hard-Deny items remain permanently unapprovable** via any modality.
+
 ---
 
 ## Part 2 — Mandatory Teamwork & Multi-Agent Protocol (`T1–T6`)
@@ -110,7 +137,7 @@ Every coordinator and worker agent MUST read — in this exact order — BEFORE 
 1. Root [AGENTS.md](../../AGENTS.md)
 2. [XUNA_HONEST_CODE_RULES.md](XUNA_HONEST_CODE_RULES.md) (`H1–H10`)
 3. [XUNA_CODE_STANDARDS.md](XUNA_CODE_STANDARDS.md) (LOC/CC budgets + layer boundaries + ratchet)
-4. This file (`XUNA_SECURITY_AND_TEAMWORK_RULES.md`, `S1–S12`, `T1–T6`)
+4. This file (`XUNA_SECURITY_AND_TEAMWORK_RULES.md`, `S1–S17`, `T1–T6`)
 5. Target repository `AGENTS.md` (`backend/`, `desktop/`, `mobile/`, or `firmware/`)
 6. The active Phase section & ADR of the roadmap plan.
 
@@ -148,7 +175,7 @@ NEVER fan out parallel workers across repositories while shared contracts are st
        - `desktop` / `mobile` (if touched): `fvm dart format --output=none --set-exit-if-changed` (touched files), `fvm flutter analyze --no-pub`, `code_budget_cli.dart --check`, `architecture_and_budget_test.dart`, `locales_sync_test.dart` (if locales changed), plus **all tests covering the touched features and new Phase tests**.
        - `firmware` (if touched): `check_core_purity.py`, `check_code_budget.py`, `pio test -e native`, `pio run -e xuna_t_display_s3` (and `pio run -e xuna_ams` if shared code changed).
     3. State explicitly in the Phase report (`H8`): *"Tier 1 `Phase Gate` PASS; full cross-repo regression deferred to the next `Wave Full Gate` checkpoint."*
-  - **Tier 2 — `Wave Full Gate` (mandatory at designated wave checkpoints — for Wave 6: mid-wave after `W6-6`, and final wave seal after `W6-5` — and before any release/push):**
+  - **Tier 2 — `Wave Full Gate` (mandatory at designated wave checkpoints — for Wave 6: mid-wave after `W6-6`, and final wave seal after `W6-5`; for Wave 7: after `W7-3`, after `W7-5`, final software wave seal after `W7-7`, and hardware seal after `W7-8` — and before any release/push):**
     1. `backend`: `ruff check`, `mypy src`, `alembic upgrade head`, **full PostgreSQL `pytest`** (`0 failed`).
     2. `xuna_xtp`: `fvm dart analyze --fatal-infos`, `code_budget_cli.dart --check`, **full `fvm dart test`**, `6+` XTP fixtures SHA-256 `0` diff.
     3. `desktop`: `fvm flutter analyze --no-pub`, `code_budget_cli.dart --check`, **full `fvm flutter test --no-pub`**, `unittest discover -s tool/tests`.
