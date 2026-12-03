@@ -125,6 +125,18 @@ When Desktop exposes a local approval gate for external AI coding agents (Claude
 - **Natural voice approval for `R2` & `D6`:** Natural spoken confirmation is allowed ONLY for `R2` / `D6` actions inside a bounded post-prompt window (`<= 15 s`), and MUST reject fail-closed any utterance containing negation/hesitation tokens (`no`, `don't`, `stop`, `cancel`, `wait`, `không`, `đừng`, `khoan`, `thôi`, `hủy`).
 - **Opt-in hands-free `R3` Spoken LCD Challenge + Owner Voiceprint:** Hands-free `R3` voice approval is OFF by default and requires explicit owner opt-in. When enabled, it MUST combine: (1) a single-use random 4-digit visual nonce displayed **exclusively on the ESP32-S3 LCD** (expiring `<= 30 s`, **NEVER spoken aloud via TTS** to prevent speaker-to-mic self-approval), AND (2) verified **owner Speaker Verification (Voiceprint)** matching the enrolled owner voice (embeddings only, zero raw audio retention `S4`). Physical `GPIO0` / Mobile App P-256 signing remain available as fallback, and **Hard-Deny items remain permanently unapprovable** via any modality.
 
+### S18. Desktop Delegated Session, Local `R2` Approval & Touch ID Secure Enclave `R3` (Wave 8 `W8-0`, `W8-5`)
+
+- **Scoped revocable Desktop Owner Session:** Desktop Quick Bar (`Ctrl+Shift+X` / `⌥Space`) and Desk Voice MUST NEVER hold raw Firebase passwords or master refresh tokens. Access is granted only via a scoped `desktop_owner_sessions` token explicitly authorized from the authenticated XUNA Mobile App, stored in OS credential storage (Windows DPAPI / macOS Keychain), and invalidated immediately upon Mobile revoke, Host revoke, or E-Stop.
+- **Strict `R2`/`R3` separation on local Desktop HUD:** The local Desktop Approval HUD MAY approve `R2` actions while the owner is seated at the computer, MUST reject any unsigned `R3` approval (`403 r3_hardware_signature_required`), and MAY approve `R3` on macOS ONLY via **Touch ID Secure Enclave ECDSA P-256 (`xuna.approval.v3`, `SecAccessControl .biometryCurrentSet`)** registered to the owner's account and revocable from Mobile.
+
+### S19. Zero-Trust Apple Suite, Sandboxed Live Canvas, Opt-In Media Capture & `XunaBridge` (Wave 8 `W8-1`, `W8-2`, `W8-5`)
+
+- **Declarative CSP-sandboxed Live Canvas:** `canvas.*` surfaces render strictly declarative payloads (`markdown`, `table`, `chart`, `diff`, `checklist`) with zero arbitrary remote script execution or outbound network calls.
+- **Opt-in local-only Media Capture & Apple Suite:** `HostPolicy.mediaCapture` (`cameraEnabled`, `screenRecordEnabled`, `maxClipSeconds <= 15`) and `HostPolicy.appleSuite` (`imessageReadEnabled: false` by default) are strictly local-only (remote `PUT /v1/hosts/{id}/policy` returns HTTP `422`), RAM-only (`U3M`), and require a non-hideable Recording Pill (`S4`) whenever camera or screen recording is active.
+- **Anti-injection Apple boundary & Zero-Trust `XunaBridge`:** Every payload read from Apple Notes, Mail, iMessage, Reminders, or Calendar MUST be wrapped in `<untrusted_apple_data>`; `apple.imessage.send` and `apple.mail.send` are hard-locked at `R3` (no `Autopilot`, no `CONVERSATION_15M`). `XunaBridge` (`0600` Unix socket / Owner-ACL Named Pipe) MUST route every external agent request through `HostPolicyEvaluator`, `Hard-Deny`, `E-Stop`, and `AuditLog`.
+- **Dynamic Tool Scoping:** Backend MUST hide `apple.*` from LLM prompts for non-macOS hosts and hide `camera.*`/`screen.record` whenever `mediaCapture` is locally disabled, preventing prompt tool bloat.
+
 ---
 
 ## Part 2 — Mandatory Teamwork & Multi-Agent Protocol (`T1–T6`)
@@ -175,7 +187,7 @@ NEVER fan out parallel workers across repositories while shared contracts are st
        - `desktop` / `mobile` (if touched): `fvm dart format --output=none --set-exit-if-changed` (touched files), `fvm flutter analyze --no-pub`, `code_budget_cli.dart --check`, `architecture_and_budget_test.dart`, `locales_sync_test.dart` (if locales changed), plus **all tests covering the touched features and new Phase tests**.
        - `firmware` (if touched): `check_core_purity.py`, `check_code_budget.py`, `pio test -e native`, `pio run -e xuna_t_display_s3` (and `pio run -e xuna_ams` if shared code changed).
     3. State explicitly in the Phase report (`H8`): *"Tier 1 `Phase Gate` PASS; full cross-repo regression deferred to the next `Wave Full Gate` checkpoint."*
-  - **Tier 2 — `Wave Full Gate` (mandatory at designated wave checkpoints — for Wave 6: mid-wave after `W6-6`, and final wave seal after `W6-5`; for Wave 7: after `W7-3`, after `W7-5`, final software wave seal after `W7-7`, and hardware seal after `W7-8` — and before any release/push):**
+  - **Tier 2 — `Wave Full Gate` (mandatory at designated wave checkpoints — for Wave 6: mid-wave after `W6-6`, and final wave seal after `W6-5`; for Wave 7: after `W7-3`, after `W7-5`, final software wave seal after `W7-7`, and hardware seal after `W7-8`; for Wave 8: Windows 5-repo seal after `W8-5` and real-Mac Dual-OS seal after `W8-6` — and before any release/push):**
     1. `backend`: `ruff check`, `mypy src`, `alembic upgrade head`, **full PostgreSQL `pytest`** (`0 failed`).
     2. `xuna_xtp`: `fvm dart analyze --fatal-infos`, `code_budget_cli.dart --check`, **full `fvm dart test`**, `6+` XTP fixtures SHA-256 `0` diff.
     3. `desktop`: `fvm flutter analyze --no-pub`, `code_budget_cli.dart --check`, **full `fvm flutter test --no-pub`**, `unittest discover -s tool/tests`.
