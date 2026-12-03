@@ -88,9 +88,26 @@ For `draft.apply`, the owner's phone signs a domain-separated `xuna.approval.v2`
 b"xuna.approval.v2\x00" || approvalId || "|" || effectSha256 || "|" || hostId || "|" || expiresAt
 ```
 
-- `_meta["xuna/approval"]` adds optional `version` (`1 | 2`, default `1` when omitted) and optional `effectSha256` (`^[0-9a-f]{64}$`, required iff `version == 2`, forbidden when `version == 1`). `version == 2` requires `scope == "once"`.
+- `_meta["xuna/approval"]` adds optional `version` (`1 | 2 | 3`, default `1` when omitted) and optional `effectSha256` (`^[0-9a-f]{64}$`, required iff `version == 2`, forbidden when `version == 1`, optional when `version == 3`). `version >= 2` requires `scope == "once"`.
 - `xuna/preflight` for `draft.apply` returns `effectiveRisk: "R3"`, `reasonCode: "draft_apply"`, `effectSha256` (optional on `ok`, forbidden on refused preflight), and a bounded `preview` (`kind: "paths"`).
 - A `v1` signature is strictly rejected for `draft.apply` (`approval_version_mismatch` / `approval_signature_invalid`), and a `v2` signature is strictly rejected for non-draft `R3` tools. Cross-repo golden vector: `approvalV2` in `golden_vectors.json`.
+
+### 3.5 Touch ID Secure Enclave Approval (`xuna.approval.v3`, `ADR-0047` / `W8-5`, `Rule S18`)
+
+On macOS hosts with an owner-registered, non-revoked Touch ID Secure Enclave ECDSA P-256 public key (`SecAccessControl .biometryCurrentSet`), the owner may co-sign `R3` approvals (ordinary `R3` or effect-bound `draft.apply`) directly via Touch ID using a domain-separated `xuna.approval.v3` message (coexisting with `v1` and `v2`):
+
+```text
+b"xuna.approval.v3\x00" || approvalId || "|" || argsSha256 || "|" || (effectSha256 or "-") || "|" || hostId || "|" || expiresAt || "|" || signerType
+```
+
+- `_meta["xuna/approval"]` for `version == 3`:
+  - `version`: `3` (integer).
+  - `signerType`: required, closed value `"host_touchid_se"` (forbidden when `version` is `1` or `2`).
+  - `scope`: MUST be `"once"` (`r3_requires_once_scope` otherwise).
+  - `signature`: required base64 64-byte raw `r || s` ECDSA P-256 over `SHA-256(message)`.
+  - `publicKey`: required base64 65-byte uncompressed SEC1 P-256 point (`0x04 || X || Y`), MUST match the active registered Touch ID Secure Enclave key for `hostId` and MUST be distinct from the host's non-biometric session `public_key`.
+  - `effectSha256`: optional 64 lowercase hex chars (required when approving `draft.apply`, omitted/`null` otherwise, serialized as literal `"-"` in slot 3 when absent).
+- Cross-repo golden vectors: `approvalV3` in `golden_vectors.json` (`argsOnly` & `draftApply`) and `toolsCallTouchIdApprovalV3Request` in `sample_frames.json`.
 
 ---
 
@@ -1219,3 +1236,10 @@ All 16 `apple.*` tools use 3-segment naming (`^(?:apple\.[a-z_]+\.[a-z_]+|(?!app
 2. **Hard-Locked `R3` Outbound Sends:** `apple.mail.send` and `apple.imessage.send` are permanently locked at `RiskTier.r3` (phone/hardware P-256 signed `once` approval mandatory). They are forbidden from `TrustPreset.autopilot`, `ApprovalScope.CONVERSATION_15M` (`r3_requires_once_scope`), standing approvals, `workflow.batch_steps` (`batch_r3_forbidden`), Local `R2` Desktop HUD (`403 r3_hardware_signature_required`), unattended schedules (`S5`), and external chat approvals (`S15`).
 3. **Untrusted Data Isolation (`<untrusted_apple_data>`):** Backend wraps all text/items returned by `apple.*` tools inside `<untrusted_apple_data tool="..." untrusted="true">...</untrusted_apple_data>`, escaping XML attributes and neutralizing any spoofed `</untrusted_apple_data>` closing sequences before passing results to the LLM (`S19`).
 4. **Zero Shell / AppleScript / SQLite Injection & TCC Honesty (`H1`, `H3`):** macOS EventKit checks Calendar/Reminders TCC status (`needs_permission`); Spotlight runs `/usr/bin/mdfind` argv-only and strips all Hard-Deny/secret paths (`FsPathGuard`); Notes/Mail/iMessage send pass all user arguments through `osascript` `on run argv` (never interpolating user input into AppleScript source); iMessage read opens `chat.db` with `SQLITE_OPEN_READONLY` + parameterized `sqlite3_bind_*`, returning `needs_permission` (`full_disk_access`) when TCC blocks access rather than empty `ok`. `apple.notes.upsert` (`append`/`replace`) requires explicit `noteId` (`missing_ref`) and `apple.imessage.read` requires explicit `chatId` (`H3`). Golden frames: `apple_suite_frames.json`.
+
+---
+
+## 11. Zero-Trust `XunaBridge` Local IPC & 24/7 User-Session Daemon Ops (`W8-5`, [ADR-0047](../decisions/ADR-0047-zero-trust-xunabridge-daemon-ops-and-touch-id-approval-v3.md), `S7`, `S18`, `S19`)
+
+- **Local-only IPC (`XunaBridge`):** Exposes `GET /v1/bridge/status` and `POST /v1/bridge/call` over a `0600` user-scoped Unix Domain Socket (`xuna-bridge.sock`) on macOS/Linux or strictly `127.0.0.1` loopback HTTP + owner-ACL Bearer token (`xuna-bridge.token` + `xuna-bridge.json`) on Windows (never `0.0.0.0`/LAN; rejects any `Origin` header with `403`). Every request passes constant-time Bearer verification, E-Stop check, `HostPolicyEvaluator`, Hard-Deny refusal, and content-free `AuditLogStore`.
+- **Non-elevated Daemon Ops:** macOS uses user-session `~/Library/LaunchAgents/ai.xuna.desktop.agent.plist` (`KeepAlive`, `RunAtLoad`, `LimitLoadToSessionType: Aqua`; never `LaunchDaemons`/root); Windows uses current-user `LeastPrivilege` interactive `LogonTrigger` Scheduled Task (never Admin/Session 0 Service). Remote tunnel diagnostics (`Tailscale`, `Cloudflare Tunnel`, `Direct WSS`) report honest bounded probe results (`H1`/`H2`/`H6`).

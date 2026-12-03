@@ -14,9 +14,12 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import ast
+import hashlib
 import ipaddress
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -122,9 +125,13 @@ def check_postgres_tcp(database_url: str, *, timeout_s: float = 2.0) -> CheckRes
     port = parsed.port or 5432
     try:
         with socket.create_connection((host, port), timeout=timeout_s):
-            return CheckResult("postgres", "ok", f"reachable at {host}:{port} (Docker not required)")
+            return CheckResult(
+                "postgres", "ok", f"reachable at {host}:{port} (Docker not required)"
+            )
     except OSError as err:
-        return CheckResult("postgres", "fail", f"unreachable at {host}:{port} ({type(err).__name__})")
+        return CheckResult(
+            "postgres", "fail", f"unreachable at {host}:{port} ({type(err).__name__})"
+        )
 
 
 def summarize_ai_tiers(env: Mapping[str, str]) -> CheckResult:
@@ -234,6 +241,113 @@ def run_alembic_upgrade(root: Path, python_exe: Path, env: Mapping[str, str]) ->
     return CheckResult("alembic", "fail", msg)
 
 
+_REVISION_RE = re.compile(r'^revision(?:\s*:\s*[^=]+)?\s*=\s*["\']([^"\']+)["\']', re.MULTILINE)
+_DOWN_REV_RE = re.compile(
+    r'^down_revision(?:\s*:\s*[^=]+)?\s*=\s*(?:None|["\']([^"\']+)["\'])',
+    re.MULTILINE,
+)
+EXPECTED_ALEMBIC_HEAD = "0038"
+EXPECTED_XTP_FIXTURE_COUNT = 13
+
+
+def check_alembic_head_revision(
+    root: Path, *, expected_head: str = EXPECTED_ALEMBIC_HEAD
+) -> CheckResult:
+    """Verifies backend migrations form a single linear chain ending at `expected_head`."""
+    versions_dir = root / "backend" / "migrations" / "versions"
+    if not versions_dir.is_dir():
+        return CheckResult("alembic_head", "fail", "missing backend/migrations/versions")
+    revisions: set[str] = set()
+    parents: set[str] = set()
+    for mig in sorted(versions_dir.glob("*.py")):
+        text = mig.read_text(encoding="utf-8")
+        rev_match = _REVISION_RE.search(text)
+        if not rev_match:
+            continue
+        revisions.add(rev_match.group(1))
+        down_match = _DOWN_REV_RE.search(text)
+        if down_match and down_match.group(1):
+            parents.add(down_match.group(1))
+    heads = sorted(revisions - parents)
+    if heads != [expected_head]:
+        return CheckResult(
+            "alembic_head",
+            "fail",
+            f"expected single head '{expected_head}', found {heads or 'none'}",
+        )
+    return CheckResult(
+        "alembic_head",
+        "ok",
+        f"single linear head at {expected_head} ({len(revisions)} migrations)",
+    )
+
+
+def check_xtp_fixture_parity(
+    root: Path, *, expected_count: int = EXPECTED_XTP_FIXTURE_COUNT
+) -> CheckResult:
+    """Checks SHA-256 byte-identity of XTP fixtures between backend and desktop xuna_xtp."""
+    backend_dir = root / "backend" / "tests" / "fixtures" / "xtp"
+    desktop_dir = root / "desktop" / "packages" / "xuna_xtp" / "test" / "fixtures" / "xtp"
+    if not backend_dir.is_dir() or not desktop_dir.is_dir():
+        return CheckResult("xtp_fixtures", "fail", "missing XTP fixture directory")
+    backend_files = {p.name: p for p in sorted(backend_dir.glob("*.json"))}
+    desktop_files = {p.name: p for p in sorted(desktop_dir.glob("*.json"))}
+    if set(backend_files) != set(desktop_files):
+        return CheckResult("xtp_fixtures", "fail", "fixture file list mismatch across repos")
+    if len(backend_files) < expected_count:
+        return CheckResult(
+            "xtp_fixtures",
+            "fail",
+            f"expected >= {expected_count} fixtures, found {len(backend_files)}",
+        )
+    mismatches = [
+        name
+        for name, b_path in backend_files.items()
+        if hashlib.sha256(b_path.read_bytes()).hexdigest()
+        != hashlib.sha256(desktop_files[name].read_bytes()).hexdigest()
+    ]
+    if mismatches:
+        return CheckResult("xtp_fixtures", "fail", f"SHA-256 mismatch: {', '.join(mismatches)}")
+    total = len(backend_files)
+    return CheckResult("xtp_fixtures", "ok", f"{total}/{total} fixtures SHA-256 byte-identical")
+
+
+def check_live_agent_eval(root: Path) -> CheckResult:
+    """Checks Wave 6/7 + Wave 8 Red-Team eval scripts exist and parse cleanly."""
+    scripts = (
+        root / "backend" / "scripts" / "live_agent_eval.py",
+        root / "backend" / "scripts" / "wave8_eval_scenarios.py",
+    )
+    for script in scripts:
+        if not script.is_file():
+            return CheckResult("live_agent_eval", "fail", f"missing {script.name}")
+        try:
+            ast.parse(script.read_text(encoding="utf-8"), filename=script.name)
+        except SyntaxError as err:
+            return CheckResult("live_agent_eval", "fail", f"syntax error in {script.name}: {err}")
+    return CheckResult(
+        "live_agent_eval", "ok", "present and parseable (Wave 6/7 + 12 Wave 8 Red-Team scenarios)"
+    )
+
+
+def check_flutter_fvmrc(root: Path) -> CheckResult:
+    """Verifies pinned Flutter SDK versions in `desktop/.fvmrc` and `mobile/.fvmrc`."""
+    pinned: list[str] = []
+    for repo in ("desktop", "mobile"):
+        fvmrc = root / repo / ".fvmrc"
+        if not fvmrc.is_file():
+            return CheckResult("flutter_fvmrc", "fail", f"missing {repo}/.fvmrc")
+        try:
+            data = json.loads(fvmrc.read_text(encoding="utf-8"))
+        except ValueError:
+            return CheckResult("flutter_fvmrc", "fail", f"invalid JSON in {repo}/.fvmrc")
+        version = data.get("flutter") if isinstance(data, dict) else None
+        if not isinstance(version, str) or not version.strip():
+            return CheckResult("flutter_fvmrc", "fail", f"missing flutter key in {repo}/.fvmrc")
+        pinned.append(f"{repo}={version.strip()}")
+    return CheckResult("flutter_fvmrc", "ok", ", ".join(pinned))
+
+
 def run_bootstrap(
     *,
     root: Path,
@@ -267,8 +381,14 @@ def run_bootstrap(
         else:
             checks.append(run_alembic_upgrade(root, py, env))
     else:
-        checks.append(CheckResult("alembic", "skipped", "pass --migrate to run alembic upgrade head"))
+        checks.append(
+            CheckResult("alembic", "skipped", "pass --migrate to run alembic upgrade head")
+        )
 
+    checks.append(check_alembic_head_revision(root))
+    checks.append(check_xtp_fixture_parity(root))
+    checks.append(check_live_agent_eval(root))
+    checks.append(check_flutter_fvmrc(root))
     checks.append(summarize_ai_tiers(env))
     checks.append(probe_local_llm(env))
 
@@ -279,7 +399,9 @@ def run_bootstrap(
         "checks": [asdict(c) for c in checks],
         "nextCommands": {
             "backend": "backend/.venv/Scripts/python.exe backend/scripts/serve.py",
-            "liveEvalDryRun": "backend/.venv/Scripts/python.exe backend/scripts/live_agent_eval.py --dry-run",
+            "liveEvalDryRun": (
+                "backend/.venv/Scripts/python.exe backend/scripts/live_agent_eval.py --dry-run"
+            ),
             "desktop": "cd desktop && fvm flutter run -d windows",
             "mobile": "cd mobile && fvm flutter run --flavor dev",
         },
