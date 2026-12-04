@@ -50,8 +50,8 @@ Moving real files between Desktop and Mobile MUST remain bounded, fail-closed, a
 
 - **Zero unattended `R3` execution:** A scheduled job or background watcher MUST **NEVER** auto-execute `R3` or destructive/external-mutation actions — even if `autopilot` is enabled. Read-only (`R1`) or sandboxed `DraftWorkspace` preparation (`R2`) may run unattended, then MUST park in `AWAITING_R3_CHECKPOINT` + `WakeInbox` + Push Notification waiting for explicit human P-256 signature.
 - **Mandatory cost & runaway guards:**
-  - Minimum schedule interval (`>= 15 minutes`), bounded steps per run (`<= 15`), per-owner daily run/token cap.
-  - **Circuit breaker:** automatically pause a schedule after `3` consecutive failures and notify the owner once.
+  - Minimum schedule interval (`>= 15 minutes`), bounded steps per run (`<= 50` safety fuse per `ADR-0049` [default `10`; expanded from `<= 15` on 2026-12-04 alongside `StuckLoopDetector` & sustained-activity cooldown]), per-owner daily/rolling run & token caps.
+  - **Circuit breaker:** automatically pause a schedule after `3` consecutive failures and notify the owner once (quota/cooldown throttles do not increment `consecutive_failures`).
   - **Quiet hours & deduplication:** default quiet hours (`22:00–07:00` local, configurable) suppress non-urgent pushes; conditional watchers MUST deduplicate (`alert only when state changes`).
 - **No `InMemory*` production wiring for durable user state:** User-created schedules, watchers, custom workflows, board workflow slots, push tokens, and job states MUST be persisted in PostgreSQL via Alembic migrations with working `downgrade()`. `InMemory*` repositories are strictly for unit tests (`H7`), never wired as production defaults in `main.py`.
 
